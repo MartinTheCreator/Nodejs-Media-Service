@@ -35,9 +35,23 @@ class NotFoundError extends AppError {
     }
 }
 
+class UnauthenticatedError extends AppError {
+    constructor(message: string) {
+        super(message, 401, 'UNAUTHENTICATED');
+    }
+}
+
+class UnauthorizedError extends AppError {
+    constructor(message: string) {
+        super(message, 401, 'UNAUTHORIZED');
+    }
+}
+
 export default {
     AppError,
     ValidationError,
     DuplicateError,
     NotFoundError,
+    UnauthenticatedError,
+    UnauthorizedError,
 };
