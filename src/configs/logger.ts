@@ -44,4 +44,6 @@ const logger: Logger = isDev
           }),
       );
 
+globalThis.logger = logger;
+
 export default logger;
