@@ -1,4 +1,4 @@
-import type { Request, Response } from 'express';
+import type { Response } from 'express';
 import TokenService from './tokenService';
 import redisClient, { sessionKey } from '@/configs/redis';
 import Errors from '@/utils/errors';
@@ -12,7 +12,7 @@ const setCredentials = async (id: string, res: Response) => {
 
     res.cookie('refresh_token', refreshToken, {
         httpOnly: true,
-        secure: process.env.DEV === 'dev' ? false : true,
+        secure: process.env.DEV === 'true' ? false : true,
         sameSite: 'strict',
         path: '/api/auth/refresh',
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 Days
