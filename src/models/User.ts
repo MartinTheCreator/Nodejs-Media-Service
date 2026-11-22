@@ -1,15 +1,6 @@
 import { Schema, model, type Model } from 'mongoose';
 import { PasswordUtil } from '@/utils';
-
-interface IUser {
-    name: string;
-    username: string;
-    password: string;
-}
-
-interface IUserMethods {
-    comparePassword(password: string): Promise<boolean>;
-}
+import type { IUser, IUserMethods } from '@/types/user';
 
 type UserModel = Model<IUser, {}, IUserMethods>;
 
