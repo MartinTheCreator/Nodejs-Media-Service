@@ -9,9 +9,10 @@ import '@/configs';
 
 import { healthRoutes, userRoutes, authRoutes } from '@/routes';
 import {
+    loggerMiddleware,
     errorHandlerMiddlware,
     errorCreatorMiddleware,
-} from '@/middlewares/errorMiddleware';
+} from '@/middlewares';
 import Errors from '@/utils/errors';
 
 const PORT: string = process.env.PORT || '3000';
@@ -20,6 +21,7 @@ const app = express();
 /**
  * Attaching middlewares
  */
+app.use(loggerMiddleware);
 app.use(
     helmet({
         crossOriginResourcePolicy: { policy: 'cross-origin' },

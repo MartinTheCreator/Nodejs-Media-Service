@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { authController } from '@/controllers';
 import { catchAsync } from '@/utils';
-import { verifyAuth } from '@/middlewares/authMiddleware';
+import { verifyAuth } from '@/middlewares';
 
 const router: Router = Router();
 
