@@ -3,26 +3,45 @@ process.loadEnvFile();
 import express from 'express';
 import { createServer } from 'node:http';
 import cookieParse from 'cookie-parser';
+import helmet from 'helmet';
+import cors, { type CorsOptions } from 'cors';
+import '@/configs';
 
-import '@/configs/db';
-import '@/configs/redis';
 import { healthRoutes, userRoutes, authRoutes } from '@/routes';
 import {
     errorHandlerMiddlware,
     errorCreatorMiddleware,
 } from '@/middlewares/errorMiddleware';
+import Errors from '@/utils/errors';
 
 const PORT: string = process.env.PORT || '3000';
 const app = express();
 
 /**
- * Attaching Cookie middleware
+ * Attaching middlewares
  */
-app.use(cookieParse());
+app.use(
+    helmet({
+        crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
+);
 
-/**
- * Attaching body middlewares
- * */
+const allowedOrigins: string[] = ['http://localhost:3001'];
+const corsOptions: CorsOptions = {
+    origin: (origin: string | undefined, cb) => {
+        if (!origin || allowedOrigins.includes(origin)) {
+            cb(null, true);
+        } else {
+            cb(new Errors.CorsNotAllowedError('Not allowed by CORS'));
+        }
+    },
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    credentials: true,
+};
+app.use(cors(corsOptions));
+
+// RATE LIMITING
+app.use(cookieParse());
 app.use(express.json());
 
 /**
@@ -43,9 +62,9 @@ app.use(errorHandlerMiddlware);
  */
 createServer(app)
     .listen(PORT, () => {
-        console.log(`Server running on http://localhost:${PORT}`);
+        logger.debug(`Server running on http://localhost:${PORT}`);
     })
     .on('error', (err) => {
-        console.log('Server error:', err);
+        logger.error(err, 'Server error');
         process.exit(1);
     });
