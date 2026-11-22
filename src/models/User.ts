@@ -1,5 +1,17 @@
-import { Schema, model } from 'mongoose';
+import { Schema, model, type Model } from 'mongoose';
 import { PasswordUtil } from '@/utils';
+
+interface IUser {
+    name: string;
+    username: string;
+    password: string;
+}
+
+interface IUserMethods {
+    comparePassword(password: string): Promise<boolean>;
+}
+
+type UserModel = Model<IUser, {}, IUserMethods>;
 
 const userSchema = new Schema(
     {
@@ -20,7 +32,15 @@ const userSchema = new Schema(
             select: false,
         },
     },
-    { timestamps: true },
+    {
+        timestamps: true,
+        toJSON: {
+            transform: (_doc: any, ret: Record<string, any>) => {
+                const { password, __v, ...safeRet } = ret;
+                return safeRet;
+            },
+        },
+    },
 );
 
 userSchema.pre('save', async function (): Promise<void> {
@@ -32,7 +52,7 @@ userSchema.pre('save', async function (): Promise<void> {
 userSchema.methods.comparePassword = async function (
     password: string,
 ): Promise<boolean> {
-    return PasswordUtil.comparPassword(this.password, password);
+    return PasswordUtil.comparePassword(this.password, password);
 };
 
-export default model('User', userSchema);
+export default model<IUser, UserModel>('User', userSchema);
