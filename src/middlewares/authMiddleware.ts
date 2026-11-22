@@ -9,13 +9,13 @@ const verifyAuth = (req: Request, res: Response, next: NextFunction) => {
     }: { authorization?: string | undefined } = req.headers;
 
     if (!authHeader || !authHeader.startsWith('Bearer')) {
-        throw new Errors.UnauthorizedError('Not Authorized');
+        throw new Errors.UnauthorizedError('Not authorized');
     }
 
     const accessToken: string | undefined = authHeader.split(' ')[1];
 
     if (!accessToken) {
-        throw new Errors.UnauthorizedError('Missing Auth Token');
+        throw new Errors.UnauthorizedError('Missing token');
     }
 
     try {
@@ -36,7 +36,7 @@ const verifyAuth = (req: Request, res: Response, next: NextFunction) => {
             role: string;
         };
     } catch (err) {
-        throw new Errors.UnauthorizedError('Token expired');
+        throw new Errors.UnauthorizedError('Invalid token');
     }
 
     next();
