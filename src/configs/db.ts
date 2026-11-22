@@ -16,7 +16,7 @@ if (!connectionPromise) {
                 socketTimeoutMS: 45000,
             });
 
-            console.log('Mongodb connection running...');
+            console.log('Mongodb connected');
             return client;
         } catch (err) {
             throw err;
