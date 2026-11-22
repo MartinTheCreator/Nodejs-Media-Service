@@ -2,9 +2,11 @@ process.loadEnvFile();
 
 import express from 'express';
 import { createServer } from 'node:http';
+import cookieParse from 'cookie-parser';
 
 import '@/configs/db';
-import { healthRoutes, userRoutes } from '@/routes';
+import '@/configs/redis';
+import { healthRoutes, userRoutes, authRoutes } from '@/routes';
 import {
     errorHandlerMiddlware,
     errorCreatorMiddleware,
@@ -14,6 +16,11 @@ const PORT: string = process.env.PORT || '3000';
 const app = express();
 
 /**
+ * Attaching Cookie middleware
+ */
+app.use(cookieParse());
+
+/**
  * Attaching body middlewares
  * */
 app.use(express.json());
@@ -21,8 +28,9 @@ app.use(express.json());
 /**
  * Attaching routes
  */
-app.use(healthRoutes);
-app.use(userRoutes);
+app.use('/api', healthRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
 
 /**
  * Attaching Error middleware when catchAsync throws

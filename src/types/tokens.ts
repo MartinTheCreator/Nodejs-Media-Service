@@ -13,4 +13,9 @@ interface IAccessToken extends IToken {
 
 interface IRefreshToken extends IToken {}
 
-export type { IToken, IAccessToken, IRefreshToken };
+interface ITokenParams {
+    sub: string;
+    role?: string | undefined;
+}
+
+export type { IToken, IAccessToken, IRefreshToken, ITokenParams };
