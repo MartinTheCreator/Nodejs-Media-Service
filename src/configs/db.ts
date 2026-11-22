@@ -16,14 +16,15 @@ if (!connectionPromise) {
                 socketTimeoutMS: 45000,
             });
 
-            console.log('Mongodb connected');
+            logger.debug('Mongodb connected');
             return client;
         } catch (err) {
             throw err;
         }
     }).catch((err) => {
-        console.log(
-            `Couldn't connect to MongoDB. Exiting with error message: ${err.message}`,
+        logger.error(
+            err,
+            "Couldn't connect to MongoDB. Exiting with error message",
         );
         process.exit(1);
     });

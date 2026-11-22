@@ -15,16 +15,15 @@ const redisClient = createClient({
     },
 });
 
-redisClient.on('connect', () => console.log('Redis connected'));
-redisClient.on('error', (err) =>
-    console.error('Redis Client Error:', err.message),
-);
+redisClient.on('connect', () => logger.debug('Redis connected'));
+redisClient.on('error', (err) => logger.error(err, 'Redis Client Error'));
 
 if (!connectionPromise) {
     connectionPromise = retryCommand(() => redisClient.connect()).catch(
         (err) => {
-            console.log(
-                `Couldn't connect to Redis. Exiting with error message: ${err.message}`,
+            logger.error(
+                err,
+                "Couldn't connect to Redis. Exiting with error message",
             );
             process.exit(1);
         },

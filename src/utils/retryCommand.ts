@@ -9,13 +9,13 @@ const retryCommand = async (
 ): Promise<any> => {
     try {
         return await fn();
-    } catch (e) {
+    } catch (err) {
         if (retry >= RETRY_INTERVAL.length) {
-            throw e;
+            throw err;
         }
 
-        console.error(e);
-        console.log(`Retrying in ${RETRY_INTERVAL[retry]}ms`);
+        logger.error(err);
+        logger.info(`Retrying in ${RETRY_INTERVAL[retry]}ms`);
 
         await new Promise((resolve) =>
             setTimeout(resolve, RETRY_INTERVAL[retry]),
