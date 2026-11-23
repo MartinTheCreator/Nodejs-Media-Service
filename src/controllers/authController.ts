@@ -15,7 +15,7 @@ export default {
         }
 
         if (!(await user.comparePassword(password))) {
-            throw new Errors.UnauthenticatedError('Authentication failed');
+            throw new Errors.UnauthorizedError('Authentication failed');
         }
 
         const { accessToken } = await authService.login(user.id, res);
