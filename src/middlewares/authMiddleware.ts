@@ -23,8 +23,7 @@ const verifyAuth = (req: Request, res: Response, next: NextFunction) => {
             accessToken,
         ) as IAccessToken;
 
-        // Not needed
-        if (!decoded.sub || !decoded.role) {
+        if (!decoded.sub || req.tenant.sku !== decoded.tenantSku) {
             throw new Errors.UnauthorizedError('Params missing from token');
         }
 

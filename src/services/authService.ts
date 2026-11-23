@@ -3,10 +3,11 @@ import TokenService from './tokenService';
 import redisClient, { sessionKey } from '@/configs/redis';
 import Errors from '@/utils/errors';
 
-const setCredentials = async (id: string, res: Response) => {
+const setCredentials = async (id: string, tenantSku: string, res: Response) => {
     const tokenService = new TokenService();
     const { accessToken, refreshToken } = tokenService.generatePair({
         sub: id,
+        tenantSku,
         role: 'user',
     });
 
@@ -36,9 +37,10 @@ const setCredentials = async (id: string, res: Response) => {
 
 const login = async (
     id: string,
+    tenantSku: string,
     res: Response,
 ): Promise<{ accessToken: string }> => {
-    const accessToken = await setCredentials(id, res);
+    const accessToken = await setCredentials(id, tenantSku, res);
 
     return {
         accessToken,
@@ -47,6 +49,7 @@ const login = async (
 
 const refresh = async (
     oldRefreshToken: string,
+    tenantSku: string,
     res: Response,
 ): Promise<{
     accessToken: string;
@@ -75,7 +78,7 @@ const refresh = async (
     }
 
     redisClient.del(sessionKey(TokenService.hashToken(oldRefreshToken)));
-    const accessToken = await setCredentials(userId, res);
+    const accessToken = await setCredentials(userId, tenantSku, res);
 
     return {
         accessToken,

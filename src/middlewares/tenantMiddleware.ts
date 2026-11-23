@@ -20,7 +20,12 @@ const tenantMiddleware = async (
     const tenantRedisKey = tenantKey(tenantSku);
     if (await redisClient.hExists(tenantRedisKey, 'tenant_sku')) {
         logger.debug(`"${tenantSku}" found in redis.`);
+
+        req.tenant = {
+            sku: tenantSku,
+        };
         next();
+
         return;
     }
 
@@ -31,7 +36,12 @@ const tenantMiddleware = async (
             .hSet(tenantRedisKey, 'tenant_sku', tenantSku)
             .expire(tenantRedisKey, 3600)
             .exec();
+
+        req.tenant = {
+            sku: tenantSku,
+        };
         next();
+
         return;
     }
 

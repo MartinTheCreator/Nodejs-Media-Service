@@ -15,10 +15,11 @@ class TokenService {
         this.timeNow = Math.floor(Date.now() / 1000);
     }
 
-    generateAccessToken = ({ sub, role }: ITokenParams): string => {
+    generateAccessToken = ({ sub, tenantSku, role }: ITokenParams): string => {
         return jwt.sign(
             {
                 sub,
+                tenantSku,
                 iss: this.iss,
                 iat: this.timeNow,
                 exp: this.timeNow + 5 * 60, // 5 minutes
@@ -29,10 +30,11 @@ class TokenService {
         );
     };
 
-    generateRefreshToken = ({ sub }: ITokenParams): string => {
+    generateRefreshToken = ({ sub, tenantSku }: ITokenParams): string => {
         return jwt.sign(
             {
                 sub,
+                tenantSku,
                 iss: this.iss,
                 type: 'refresh',
                 iat: this.timeNow,
@@ -42,13 +44,21 @@ class TokenService {
         );
     };
 
-    generatePair({ sub, role }: { sub: string; role?: string }): {
+    generatePair({
+        sub,
+        tenantSku,
+        role,
+    }: {
+        sub: string;
+        tenantSku: string;
+        role?: string;
+    }): {
         accessToken: string;
         refreshToken: string;
     } {
         return {
-            accessToken: this.generateAccessToken({ sub, role }),
-            refreshToken: this.generateRefreshToken({ sub }),
+            accessToken: this.generateAccessToken({ sub, tenantSku, role }),
+            refreshToken: this.generateRefreshToken({ sub, tenantSku }),
         };
     }
 

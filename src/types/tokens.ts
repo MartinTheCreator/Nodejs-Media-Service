@@ -3,6 +3,7 @@ interface IToken {
     type: string;
     iat: number;
     exp: number;
+    tenantSku: string;
 }
 
 interface IAccessToken extends IToken {
@@ -15,6 +16,7 @@ interface IRefreshToken extends IToken {}
 
 interface ITokenParams {
     sub: string;
+    tenantSku: string;
     role?: string | undefined;
 }
 
