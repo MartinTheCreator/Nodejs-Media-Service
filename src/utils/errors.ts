@@ -47,6 +47,12 @@ class CorsNotAllowedError extends AppError {
     }
 }
 
+class InvalidTenantError extends AppError {
+    constructor(message: string) {
+        super(message, 400);
+    }
+}
+
 export default {
     AppError,
     ValidationError,
@@ -54,4 +60,5 @@ export default {
     NotFoundError,
     UnauthorizedError,
     CorsNotAllowedError,
+    InvalidTenantError,
 };

@@ -4,3 +4,4 @@ export {
     errorCreatorMiddleware,
 } from './errorMiddleware';
 export { default as loggerMiddleware } from './loggerMiddleware';
+export { default as tenantMiddleware } from './tenantMiddleware';

@@ -7,6 +7,7 @@ declare global {
                 sessionId?: string;
                 permissions?: string[];
             };
+            tenant_id?: string;
         }
     }
 }

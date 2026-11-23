@@ -9,6 +9,7 @@ import '@/configs';
 
 import { healthRoutes, userRoutes, authRoutes } from '@/routes';
 import {
+    tenantMiddleware,
     loggerMiddleware,
     errorHandlerMiddlware,
     errorCreatorMiddleware,
@@ -21,6 +22,7 @@ const app = express();
 /**
  * Attaching middlewares
  */
+app.use(tenantMiddleware);
 app.use(loggerMiddleware);
 app.use(
     helmet({

@@ -6,6 +6,11 @@ const tenantSchema = new Schema({
         required: true,
         trim: true,
     },
+    sku: {
+        type: String,
+        trim: true,
+        requierd: true,
+    },
 });
 
 export default model('Tenant', tenantSchema);
