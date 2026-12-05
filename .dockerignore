@@ -1,0 +1,12 @@
+docs
+node_modules
+.env
+
+.nvmrc
+.prettierrc*
+.eslint*
+eslint.config.*
+jest.config.*
+
+*.test.ts
+*.spec.ts
