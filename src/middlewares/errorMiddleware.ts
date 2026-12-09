@@ -1,9 +1,8 @@
 import { type Request, type Response, type NextFunction } from 'express';
 import { Errors } from '@/utils';
 import { ZodError } from 'zod';
-import mongoose from 'mongoose';
 
-const PG_ERROR_CODES = ['23505', '23503', '23502', '23505'];
+const PG_ERROR_CODES = ['23505', '23503', '23502', '23514', '22001'];
 
 const buildZodErrorList = (err: ZodError) => {
     return err.issues?.map(({ path, message }) => ({
@@ -46,13 +45,7 @@ const errorCreatorMiddleware = (
                 buildZodErrorList(err),
             ),
         );
-    } else if (
-        err instanceof mongoose.mongo.MongoServerError &&
-        err.code === 11000
-    ) {
-        return next(new Errors.DuplicateError('Duplicate resource'));
-    }
-    if ('code' in err && PG_ERROR_CODES.includes(err.code as string)) {
+    } else if ('code' in err && PG_ERROR_CODES.includes(err.code as string)) {
         const message = ('detail' in err && err.detail) || err.message;
         return next(new Errors.PostgresError(message as string));
     }
