@@ -8,12 +8,11 @@ import {
     timestamp,
 } from 'drizzle-orm/pg-core';
 
-const memberRoleEnum = pgEnum('member_role', ['admin', 'editor', 'viewer']);
-const memberStatusEnum = pgEnum('member_status', [
-    'active',
-    'pending',
-    'suspended',
-]);
+const memberRoleList = ['admin', 'editor', 'viewer'] as const;
+const memberStatusList = ['active', 'pending', 'suspended'] as const;
+
+const memberRoleEnum = pgEnum('member_role', [...memberRoleList]);
+const memberStatusEnum = pgEnum('member_status', [...memberStatusList]);
 
 const userSchema = pgTable('users', {
     id: serial('id').primaryKey(),
@@ -58,4 +57,6 @@ export {
     userSchema,
     tenantSchema,
     tenantMemberSchema,
+    memberRoleList,
+    memberStatusList,
 };
