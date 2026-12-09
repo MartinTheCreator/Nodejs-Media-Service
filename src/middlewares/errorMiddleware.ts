@@ -17,7 +17,7 @@ const errorHandlerMiddlware = (
     next: NextFunction,
 ) => {
     if (err instanceof Errors.AppError) {
-        if (process.env.DEV === 'true') logger.error(err, 'Error');
+        if (process.env.DEV === 'true') logger.debug(err.message, 'Error');
 
         res.status(err.statusCode).json({
             error: true,
