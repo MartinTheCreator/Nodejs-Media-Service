@@ -39,7 +39,7 @@ const corsOptions: CorsOptions = {
             cb(new Errors.CorsNotAllowedError('Not allowed by CORS'));
         }
     },
-    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
     credentials: true,
 };
 app.use(cors(corsOptions));
