@@ -15,7 +15,12 @@ class TokenService {
         this.timeNow = Math.floor(Date.now() / 1000);
     }
 
-    generateAccessToken = ({ sub, tenantSku, role }: ITokenParams): string => {
+    generateAccessToken = ({
+        sub,
+        tenantSku,
+        role,
+        status,
+    }: ITokenParams): string => {
         return jwt.sign(
             {
                 sub,
@@ -24,6 +29,7 @@ class TokenService {
                 iat: this.timeNow,
                 exp: this.timeNow + 5 * 60, // 5 minutes
                 role,
+                status,
                 type: 'access',
             } as IAccessToken,
             JWT_SECRET,
@@ -48,16 +54,23 @@ class TokenService {
         sub,
         tenantSku,
         role,
+        status,
     }: {
         sub: string;
         tenantSku: string;
         role?: string;
+        status?: string;
     }): {
         accessToken: string;
         refreshToken: string;
     } {
         return {
-            accessToken: this.generateAccessToken({ sub, tenantSku, role }),
+            accessToken: this.generateAccessToken({
+                sub,
+                tenantSku,
+                role,
+                status,
+            }),
             refreshToken: this.generateRefreshToken({ sub, tenantSku }),
         };
     }

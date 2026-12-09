@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
 import redisClient, { tenantKey } from '@/configs/redis';
-import { Tenant } from '@/models';
+import { tenantService } from '@/services';
 import { Errors } from '@/utils';
 
 const tenantMiddleware = async (
@@ -20,28 +20,24 @@ const tenantMiddleware = async (
     const tenantRedisKey = tenantKey(tenantSku);
     if (await redisClient.hExists(tenantRedisKey, 'tenant_sku')) {
         logger.debug(`"${tenantSku}" found in redis.`);
-
         req.tenant = {
             sku: tenantSku,
         };
         next();
-
         return;
     }
 
-    if (await Tenant.exists({ sku: tenantSku })) {
-        logger.debug(`"${tenantSku}" found in mongodb, will hset in redis.`);
+    if (await tenantService.existsBySku(tenantSku)) {
+        logger.debug(`"${tenantSku}" found in db, will hset in redis.`);
         await redisClient
             .multi()
             .hSet(tenantRedisKey, 'tenant_sku', tenantSku)
             .expire(tenantRedisKey, 3600)
             .exec();
-
         req.tenant = {
             sku: tenantSku,
         };
         next();
-
         return;
     }
 

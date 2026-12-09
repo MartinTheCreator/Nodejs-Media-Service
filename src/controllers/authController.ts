@@ -1,8 +1,10 @@
 import { type Request, type Response } from 'express';
+
 import { loginSchema } from '@/validations/auth';
-import { User } from '@/models';
+import { authService, sessionService } from '@/services';
+import type { ISessionUserParam } from '@/types/session';
+import { serializeUser } from '@/serializers/userSerializer';
 import { Errors } from '@/utils';
-import authService from '@/services/authService';
 
 export default {
     login: async (req: Request, res: Response) => {
@@ -10,24 +12,21 @@ export default {
             loginSchema.parse(req.body);
         const tenantSku: string = req.tenant.sku;
 
-        const user = await User.findOne({ username }).select('+password');
-        if (!user) {
-            throw new Errors.NotFoundError('User not found');
-        }
+        const user: any = await authService.authenticate({
+            username,
+            password,
+            tenantSku,
+        });
 
-        if (!(await user.comparePassword(password))) {
-            throw new Errors.UnauthorizedError('Authentication failed');
-        }
-
-        const { accessToken } = await authService.login(
-            user.id,
+        const { accessToken } = await sessionService.setSession({
+            user,
             tenantSku,
             res,
-        );
+        });
 
         res.json({
             access_token: accessToken,
-            user: user.toJSON(),
+            user: serializeUser(user),
         });
     },
     refresh: async (req: Request, res: Response) => {
@@ -38,11 +37,19 @@ export default {
             throw new Errors.UnauthorizedError('Refresh token missing');
         }
 
-        const { accessToken } = await authService.refresh(
-            refreshToken,
-            tenantSku,
-            res,
-        );
+        if (!req.user?.id) {
+            throw new Errors.UnauthorizedError(
+                'User data missing from request',
+            );
+        }
+
+        const { accessToken, refreshToken: newRefreshToken } =
+            await sessionService.refreshSession({
+                user: req.user as ISessionUserParam,
+                oldRefreshToken: refreshToken,
+                tenantSku,
+                res,
+            });
 
         res.json({
             access_token: accessToken,

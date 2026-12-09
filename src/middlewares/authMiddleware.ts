@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from 'express';
 import TokenService from '@/services/tokenService';
 import Errors from '@/utils/errors';
 import type { IAccessToken } from '@/types/tokens';
+import type { ISessionUserParam } from '@/types/session';
 
 const verifyAuth = (req: Request, res: Response, next: NextFunction) => {
     const {
@@ -23,17 +24,18 @@ const verifyAuth = (req: Request, res: Response, next: NextFunction) => {
             accessToken,
         ) as IAccessToken;
 
-        if (!decoded.sub || req.tenant.sku !== decoded.tenantSku) {
-            throw new Errors.UnauthorizedError('Params missing from token');
+        if (!decoded.sub || req.tenant?.sku !== decoded.tenantSku) {
+            const message: string = !decoded.sub
+                ? 'Params missing from token'
+                : 'Access denied for this workspace';
+            throw new Errors.UnauthorizedError(message);
         }
 
         req.user = {
             id: decoded.sub,
             role: decoded.role,
-        } as {
-            id: string;
-            role: string;
-        };
+            status: decoded.status,
+        } as ISessionUserParam;
     } catch (err) {
         throw new Errors.UnauthorizedError('Invalid token');
     }

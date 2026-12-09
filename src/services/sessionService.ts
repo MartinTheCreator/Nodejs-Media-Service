@@ -1,0 +1,103 @@
+import { type Response } from 'express';
+import redisClient, { sessionKey } from '@/configs/redis';
+
+import TokenService from './tokenService';
+import Errors from '@/utils/errors';
+import { type ISessionUserParam } from '@/types/session';
+
+const setSession = async ({
+    user,
+    tenantSku,
+    res,
+}: {
+    user: ISessionUserParam;
+    tenantSku: string;
+    res: Response;
+}): Promise<{ accessToken: string; refreshToken: string }> => {
+    const tokenService = new TokenService();
+
+    const { accessToken, refreshToken } = tokenService.generatePair({
+        sub: user.id,
+        tenantSku,
+        role: user.role,
+        status: user.status,
+    });
+
+    res.cookie('refresh_token', refreshToken, {
+        httpOnly: true,
+        secure: process.env.DEV === 'true' ? false : true,
+        sameSite: 'strict',
+        path: '/api/auth/refresh',
+        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 Days
+    });
+
+    const isOk = await redisClient.set(
+        sessionKey(TokenService.hashToken(refreshToken)),
+        user.id,
+        {
+            EX: 7 * 24 * 60 * 60 * 1000, // 7 Days
+            NX: true,
+        },
+    );
+
+    if (!isOk) {
+        throw new Errors.UnauthorizedError('Unauthorized');
+    }
+
+    return {
+        accessToken,
+        refreshToken,
+    };
+};
+
+const refreshSession = async ({
+    user,
+    oldRefreshToken,
+    tenantSku,
+    res,
+}: {
+    user: ISessionUserParam;
+    oldRefreshToken: string;
+    tenantSku: string;
+    res: Response;
+}): Promise<{ accessToken: string; refreshToken: string }> => {
+    if (
+        !(await redisClient.exists(
+            sessionKey(TokenService.hashToken(oldRefreshToken)),
+        ))
+    ) {
+        throw new Errors.UnauthorizedError('Invalid token');
+    }
+
+    let decoded;
+
+    try {
+        decoded = TokenService.verifyToken(oldRefreshToken);
+    } catch (e) {
+        redisClient.del(sessionKey(TokenService.hashToken(oldRefreshToken)));
+        throw new Errors.UnauthorizedError('');
+    }
+
+    const userId: string | undefined = decoded.sub as string | undefined;
+    if (!userId) {
+        throw new Errors.UnauthorizedError('Sub missing');
+    }
+
+    if (user.id !== userId) {
+        throw new Errors.UnauthorizedError("User id doesn't match");
+    }
+
+    redisClient.del(sessionKey(TokenService.hashToken(oldRefreshToken)));
+    const { accessToken, refreshToken } = await setSession({
+        user,
+        tenantSku,
+        res,
+    });
+
+    return {
+        accessToken,
+        refreshToken,
+    };
+};
+
+export default { setSession, refreshSession };
