@@ -1,5 +1,5 @@
 interface ISessionUserParam {
-    id: string;
+    id: number;
     role: string;
     status: string;
 }

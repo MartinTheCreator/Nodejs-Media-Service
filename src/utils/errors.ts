@@ -53,6 +53,12 @@ class InvalidTenantError extends AppError {
     }
 }
 
+class PostgresError extends AppError {
+    constructor(message: string) {
+        super(message, 400);
+    }
+}
+
 export default {
     AppError,
     ValidationError,
@@ -61,4 +67,5 @@ export default {
     UnauthorizedError,
     CorsNotAllowedError,
     InvalidTenantError,
+    PostgresError,
 };

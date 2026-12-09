@@ -14,7 +14,6 @@ const verifyAuth = (req: Request, res: Response, next: NextFunction) => {
     }
 
     const accessToken: string | undefined = authHeader.split(' ')[1];
-
     if (!accessToken) {
         throw new Errors.UnauthorizedError('Missing token');
     }
@@ -32,7 +31,7 @@ const verifyAuth = (req: Request, res: Response, next: NextFunction) => {
         }
 
         req.user = {
-            id: decoded.sub,
+            id: Number(decoded.sub),
             role: decoded.role,
             status: decoded.status,
         } as ISessionUserParam;
