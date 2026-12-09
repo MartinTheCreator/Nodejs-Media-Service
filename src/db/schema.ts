@@ -1,5 +1,6 @@
 import {
     integer,
+    serial,
     text,
     pgTable,
     varchar,
@@ -15,10 +16,10 @@ const memberStatusEnum = pgEnum('member_status', [
 ]);
 
 const userSchema = pgTable('users', {
-    id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    name: varchar({ length: 255 }).notNull(),
-    password: text().notNull(),
-    username: varchar({ length: 255 }).unique().notNull(),
+    id: serial('id').primaryKey(),
+    name: varchar('name', { length: 255 }).notNull(),
+    password: text('password').notNull(),
+    username: varchar('username', { length: 255 }).unique().notNull(),
     createdAt: timestamp('created_at', { withTimezone: true })
         .defaultNow()
         .notNull(),
@@ -28,9 +29,9 @@ const userSchema = pgTable('users', {
 });
 
 const tenantSchema = pgTable('tenants', {
-    id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    name: varchar({ length: 255 }).notNull(),
-    sku: varchar({ length: 255 }).unique().notNull(),
+    id: serial('id').primaryKey(),
+    name: varchar('name', { length: 255 }).notNull(),
+    sku: varchar('sku', { length: 255 }).unique().notNull(),
     createdAt: timestamp('created_at', { withTimezone: true })
         .defaultNow()
         .notNull(),
@@ -40,7 +41,7 @@ const tenantSchema = pgTable('tenants', {
 });
 
 const tenantMemberSchema = pgTable('tenants_members', {
-    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    id: serial('id').primaryKey(),
     userId: integer('user_id')
         .references(() => userSchema.id, { onDelete: 'cascade' })
         .notNull(),

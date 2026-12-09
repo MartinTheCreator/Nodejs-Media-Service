@@ -1,5 +1,6 @@
 import { Pool } from 'pg';
-import { drizzle, NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
+import * as appSchemas from '@/db/schema';
 import retryCommand from '@/utils/retryCommand';
 
 // TODO: update the connection logic with retryCommand
@@ -31,6 +32,8 @@ process.on('SIGINT', async () => {
     await pool?.end();
 });
 
-const db: NodePgDatabase = drizzle({ client: pool });
+const db: NodePgDatabase<typeof appSchemas> = drizzle(pool, {
+    schema: appSchemas,
+});
 
 export default db;
