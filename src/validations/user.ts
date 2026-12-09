@@ -6,4 +6,10 @@ const createUserSchema = z.object({
     password: z.string(),
 });
 
-export { createUserSchema };
+const updateUserSchema = z.object({
+    name: z.string().optional(),
+    password: z.string().optional(),
+    status: z.string().optional(),
+});
+
+export { createUserSchema, updateUserSchema };

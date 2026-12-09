@@ -1,7 +1,13 @@
 import { eq, and } from 'drizzle-orm';
 
 import db from '@/configs/postgres';
-import { userSchema, tenantSchema, tenantMemberSchema } from '@/db/schema';
+import {
+    userSchema,
+    tenantSchema,
+    tenantMemberSchema,
+    memberStatusList,
+} from '@/db/schema';
+import { PasswordUtil } from '@/utils';
 
 const userView = {
     id: userSchema.id,
@@ -71,7 +77,104 @@ const findByUsername = async ({
     );
 };
 
+const createUser = ({
+    name,
+    username,
+    password,
+    tenantSku,
+}: {
+    name: string;
+    username: string;
+    password: string;
+    tenantSku: string;
+}): Promise<unknown> => {
+    return db.transaction(async (tx) => {
+        const [tenant] = await tx
+            .select({ id: tenantSchema.id })
+            .from(tenantSchema)
+            .where(eq(tenantSchema.sku, tenantSku))
+            .limit(1);
+
+        if (!tenant) {
+            throw new Error('Tenant doesnt exist');
+        }
+
+        const hashedPassword = await PasswordUtil.hashPassword(password);
+
+        const [user] = await tx
+            .insert(userSchema)
+            .values({
+                name,
+                username,
+                password: hashedPassword,
+            })
+            .returning();
+
+        if (!user) {
+            throw new Error('User creation error');
+        }
+
+        const [pivot] = await tx
+            .insert(tenantMemberSchema)
+            .values({
+                userId: user?.id,
+                tenantId: tenant?.id,
+            })
+            .returning();
+
+        if (!pivot) {
+            throw new Error('User creation error');
+        }
+
+        return {
+            id: user.id,
+            name: user.name,
+            username: user.username,
+            password: user.password,
+            status: pivot.status,
+            role: pivot.role,
+            tenantId: tenant.id,
+        };
+    });
+};
+
+const updateUser = async ({
+    id,
+    name,
+    password,
+    status,
+}: {
+    id: number;
+    name?: string;
+    password?: string;
+    status?: string;
+}): Promise<unknown> => {
+    const updateData: {
+        name?: string;
+        password?: string;
+        status?: string;
+    } = {};
+
+    if (name) {
+        updateData.name = name;
+    }
+    if (password) {
+        updateData.password = password;
+    }
+    if (status && (memberStatusList as readonly string[]).includes(status)) {
+        updateData.status = status;
+    }
+
+    return db
+        .update(userSchema)
+        .set(updateData)
+        .where(eq(userSchema.id, id))
+        .returning();
+};
+
 export default {
     findById,
     findByUsername,
+    createUser,
+    updateUser,
 };
