@@ -30,9 +30,9 @@ if (!connectionPromise) {
     );
 }
 
-const cacheKey = (key: string) => `${APP_NAME}:cache:${key}`;
-const sessionKey = (key: string) => `${APP_NAME}:session:${key}`;
-const tenantKey = (key: string) => `${APP_NAME}:tenant:${key}`;
+const cacheKey = (key: string): string => `${APP_NAME}:cache:${key}`;
+const sessionKey = (key: string): string => `${APP_NAME}:session:${key}`;
+const tenantKey = (key: string): string => `${APP_NAME}:tenant:${key}`;
 
 export default redisClient;
 export { cacheKey, sessionKey, tenantKey };
