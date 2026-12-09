@@ -1,0 +1,36 @@
+import { Pool } from 'pg';
+import { drizzle, NodePgDatabase } from 'drizzle-orm/node-postgres';
+import retryCommand from '@/utils/retryCommand';
+
+// TODO: update the connection logic with retryCommand
+
+const pool = new Pool({
+    user: process.env.PG_USER || 'root',
+    host: process.env.PG_HOST || 'localhost',
+    database: process.env.PG_DB || 'mydb',
+    password: process.env.PG_PASSWORD || 'root',
+    port: Number(process.env.PG_PORT) || 5432,
+    max: 10,
+});
+
+pool.on('error', (err) => {
+    logger.error(err, "Couldn't connect to Postgres");
+});
+
+pool.query('SELECT 1')
+    .then(() => logger.debug('PostgreSQL pool connected'))
+    .catch((err) => logger.error(err, "Couldn't connect to PostgreSQL"));
+
+process.on('SIGTERM', async () => {
+    logger.debug('SIGTERM received. Closing database connection...');
+    await pool?.end();
+});
+
+process.on('SIGINT', async () => {
+    logger.debug('SIGINT received. Closing database connection...');
+    await pool?.end();
+});
+
+const db: NodePgDatabase = drizzle({ client: pool });
+
+export default db;
