@@ -1,12 +1,14 @@
 import { eq, and } from 'drizzle-orm';
 
-import db from '@/configs/postgres';
+import { db, type Role } from '@/configs';
+
 import {
     userSchema,
     tenantSchema,
     tenantMemberSchema,
     memberStatusList,
 } from '@/db/schema';
+import { permissionService } from '@/services';
 import { PasswordUtil } from '@/utils';
 
 const userView = {
@@ -143,16 +145,19 @@ const updateUser = async ({
     name,
     password,
     status,
+    role,
 }: {
     id: number;
     name?: string;
     password?: string;
     status?: string;
+    role?: string;
 }): Promise<unknown> => {
     const updateData: {
         name?: string;
         password?: string;
         status?: string;
+        role?: string;
     } = {};
 
     if (name) {
@@ -165,6 +170,10 @@ const updateUser = async ({
         updateData.status = status;
     }
 
+    if (role && permissionService.hasPermission(role as Role, 'users:update')) {
+        updateData.role = role;
+    }
+
     return db
         .update(userSchema)
         .set(updateData)
@@ -172,7 +181,27 @@ const updateUser = async ({
         .returning();
 };
 
+const all = async (tenantSku: string): Promise<unknown> => {
+    return (
+        (await db
+            .select(userView)
+            .from(userSchema)
+            .innerJoin(
+                tenantMemberSchema,
+                eq(tenantMemberSchema.userId, userSchema.id),
+            )
+            .innerJoin(
+                tenantSchema,
+                and(
+                    eq(tenantSchema.id, tenantMemberSchema.tenantId),
+                    eq(tenantSchema.sku, tenantSku),
+                ),
+            )) || null
+    );
+};
+
 export default {
+    all,
     findById,
     findByUsername,
     createUser,

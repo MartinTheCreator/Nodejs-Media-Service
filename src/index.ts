@@ -7,7 +7,7 @@ import helmet from 'helmet';
 import cors, { type CorsOptions } from 'cors';
 import '@/configs';
 
-import { healthRoutes, userRoutes, authRoutes } from '@/routes';
+import { healthRoutes, userRoutes, authRoutes, adminRoutes } from '@/routes';
 import {
     tenantMiddleware,
     loggerMiddleware,
@@ -51,10 +51,10 @@ app.use(express.json());
 /**
  * Attaching routes
  */
-app.use('/api', healthRoutes);
+app.use('/api/admin', adminRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
-
+app.use('/api', healthRoutes);
 /**
  * Attaching Error middleware when catchAsync throws
  */
