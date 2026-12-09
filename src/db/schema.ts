@@ -2,6 +2,7 @@ import {
     integer,
     serial,
     text,
+    unique,
     pgTable,
     varchar,
     pgEnum,
@@ -39,17 +40,23 @@ const tenantSchema = pgTable('tenants', {
         .notNull(),
 });
 
-const tenantMemberSchema = pgTable('tenants_members', {
-    id: serial('id').primaryKey(),
-    userId: integer('user_id')
-        .references(() => userSchema.id, { onDelete: 'cascade' })
-        .notNull(),
-    tenantId: integer('tenant_id')
-        .references(() => tenantSchema.id, { onDelete: 'cascade' })
-        .notNull(),
-    role: memberRoleEnum('role').notNull().default('viewer'),
-    status: memberStatusEnum('status').notNull().default('pending'),
-});
+const tenantMemberSchema = pgTable(
+    'tenants_members',
+    {
+        id: serial('id').primaryKey(),
+        userId: integer('user_id')
+            .references(() => userSchema.id, { onDelete: 'cascade' })
+            .notNull(),
+        tenantId: integer('tenant_id')
+            .references(() => tenantSchema.id, { onDelete: 'cascade' })
+            .notNull(),
+        role: memberRoleEnum('role').notNull().default('viewer'),
+        status: memberStatusEnum('status').notNull().default('pending'),
+    },
+    (table) => ({
+        userTenantUnique: unique().on(table.userId, table.tenantId),
+    }),
+);
 
 export {
     memberRoleEnum,
