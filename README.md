@@ -173,22 +173,35 @@ All data queries are scoped to the current tenant via the `tenantMemberSchema` j
 
 User-facing endpoints for the authenticated user to manage their own profile.
 
-| Method | Endpoint        | Description            | Auth Required | Permissions |
-| ------ | --------------- | ---------------------- | ------------- | ----------- |
-| POST   | `/api/users`    | Create user (register) | No            | -           |
-| GET    | `/api/users/me` | Get current user       | Yes (JWT)     | -           |
-| PATCH  | `/api/users`    | Update own profile     | Yes (JWT)     | -           |
+| Method | Endpoint        | Description        | Auth Required | Permissions         |
+| ------ | --------------- | ------------------ | ------------- | ------------------- |
+| GET    | `/api/users/me` | Get current user   | Yes (JWT)     | `users:read:self`   |
+| PATCH  | `/api/users`    | Update own profile | Yes (JWT)     | `users:update:self` |
 
 ### Admin (`/api/admin`)
 
 Admin-only endpoints for managing users within the tenant. Requires JWT authentication and appropriate permissions.
 
-| Method | Endpoint                 | Description                                | Auth Required | Permissions    |
-| ------ | ------------------------ | ------------------------------------------ | ------------- | -------------- |
-| GET    | `/api/admin/me`          | Get admin user info                        | Yes (JWT)     | `users:read`   |
-| GET    | `/api/admin/users`       | List all users in tenant                   | Yes (JWT)     | `users:read`   |
-| GET    | `/api/admin/users/:slug` | Get specific user                          | Yes (JWT)     | `users:read`   |
-| PATCH  | `/api/admin/users/:slug` | Update user (name, password, status, role) | Yes (JWT)     | `users:update` |
+| Method | Endpoint                 | Description                                | Auth Required | Permissions       |
+| ------ | ------------------------ | ------------------------------------------ | ------------- | ----------------- |
+| GET    | `/api/admin/me`          | Get admin user info                        | Yes (JWT)     | `users:read:self` |
+| GET    | `/api/admin/users`       | List all users in tenant                   | Yes (JWT)     | `users:read`      |
+| GET    | `/api/admin/users/:slug` | Get specific user                          | Yes (JWT)     | `users:read`      |
+| PATCH  | `/api/admin/users/:slug` | Update user (name, password, status, role) | Yes (JWT)     | `users:update`    |
+| POST   | `/api/admin/users`       | Create new user                            | Yes (JWT)     | `users:create`    |
+| DELETE | `/api/admin/users/:slug` | Delete user                                | Yes (JWT)     | `users:delete`    |
+
+### Tenants (`/api/tenants`)
+
+Admin-only endpoints for managing tenant organizations. Requires JWT authentication and appropriate permissions.
+
+| Method | Endpoint           | Description             | Auth Required | Permissions        |
+| ------ | ------------------ | ----------------------- | ------------- | ------------------ |
+| GET    | `/api/tenants/me`  | Get current tenant info | Yes (JWT)     | `tenant:read:self` |
+| GET    | `/api/tenants`     | List all tenants        | Yes (JWT)     | `tenant:read`      |
+| POST   | `/api/tenants`     | Create new tenant       | Yes (JWT)     | `tenant:create`    |
+| PATCH  | `/api/tenants/:id` | Update tenant           | Yes (JWT)     | `tenant:update`    |
+| DELETE | `/api/tenants/:id` | Delete tenant           | Yes (JWT)     | `tenant:delete`    |
 
 ### Health Check
 
@@ -207,14 +220,26 @@ Admin-only endpoints for managing users within the tenant. Requires JWT authenti
 | `media:update` | ❌     | ✅     | ✅    |
 | `media:delete` | ❌     | ❌     | ✅    |
 
-### User Permissions (Admin only)
+### User Permissions
 
-| Permission     | Admin |
-| -------------- | ----- |
-| `users:read`   | ✅    |
-| `users:create` | ✅    |
-| `users:update` | ✅    |
-| `users:delete` | ✅    |
+| Permission          | Viewer | Editor | Admin |
+| ------------------- | ------ | ------ | ----- |
+| `users:read`        | ❌     | ❌     | ✅    |
+| `users:create`      | ❌     | ❌     | ✅    |
+| `users:update`      | ❌     | ❌     | ✅    |
+| `users:delete`      | ❌     | ❌     | ✅    |
+| `users:read:self`   | ✅     | ✅     | ✅    |
+| `users:update:self` | ✅     | ✅     | ✅    |
+
+### Tenant Permissions
+
+| Permission         | Viewer | Editor | Admin |
+| ------------------ | ------ | ------ | ----- |
+| `tenant:read`      | ❌     | ❌     | ✅    |
+| `tenant:create`    | ❌     | ❌     | ✅    |
+| `tenant:update`    | ❌     | ❌     | ✅    |
+| `tenant:delete`    | ❌     | ❌     | ✅    |
+| `tenant:read:self` | ✅     | ✅     | ✅    |
 
 ### Role Hierarchy
 
