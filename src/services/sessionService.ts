@@ -17,7 +17,7 @@ const setSession = async ({
     const tokenService = new TokenService();
 
     const { accessToken, refreshToken } = tokenService.generatePair({
-        sub: user.id,
+        sub: String(user.id),
         tenantSku,
         role: user.role,
         status: user.status,
@@ -35,7 +35,7 @@ const setSession = async ({
         sessionKey(TokenService.hashToken(refreshToken)),
         user.id,
         {
-            EX: 7 * 24 * 60 * 60 * 1000, // 7 Days
+            EX: 7 * 24 * 60 * 60, // 7 Days (seconds for Redis)
             NX: true,
         },
     );
@@ -72,7 +72,8 @@ const refreshSession = async ({
     let decoded;
 
     try {
-        decoded = TokenService.verifyToken(oldRefreshToken);
+        const tokenService = new TokenService();
+        decoded = tokenService.verifyRefreshToken(oldRefreshToken);
     } catch (e) {
         redisClient.del(sessionKey(TokenService.hashToken(oldRefreshToken)));
         throw new Errors.UnauthorizedError('');
@@ -83,7 +84,7 @@ const refreshSession = async ({
         throw new Errors.UnauthorizedError('Sub missing');
     }
 
-    if (user.id !== userId) {
+    if (String(user.id) !== userId) {
         throw new Errors.UnauthorizedError("User id doesn't match");
     }
 

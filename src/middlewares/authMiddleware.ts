@@ -19,9 +19,8 @@ const verifyAuth = (req: Request, res: Response, next: NextFunction) => {
     }
 
     try {
-        const decoded: IAccessToken = TokenService.verifyToken(
-            accessToken,
-        ) as IAccessToken;
+        const tokenService = new TokenService();
+        const decoded: IAccessToken = tokenService.verifyAccessToken(accessToken);
 
         if (!decoded.sub || req.tenant?.sku !== decoded.tenantSku) {
             const message: string = !decoded.sub
@@ -30,8 +29,12 @@ const verifyAuth = (req: Request, res: Response, next: NextFunction) => {
             throw new Errors.UnauthorizedError(message);
         }
 
+        const userId = Number(decoded.sub);
+        if (Number.isNaN(userId)) {
+            throw new Errors.UnauthorizedError('Invalid token subject');
+        }
         req.user = {
-            id: Number(decoded.sub),
+            id: userId,
             role: decoded.role,
             status: decoded.status,
         } as ISessionUserParam;

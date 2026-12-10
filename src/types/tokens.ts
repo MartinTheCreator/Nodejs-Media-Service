@@ -1,6 +1,8 @@
+type TokenType = 'access' | 'refresh';
+
 interface IToken {
     sub: string | number;
-    type: string;
+    type: TokenType;
     iat: number;
     exp: number;
     tenantSku: string;
