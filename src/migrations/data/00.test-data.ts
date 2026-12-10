@@ -1,6 +1,7 @@
 /**
- * This should only act as a TEST DATA
+ * This should only act as a TEST DATA MIGRATION
  */
+
 import { z } from 'zod';
 import { inArray } from 'drizzle-orm';
 
@@ -50,15 +51,24 @@ const users: IUser[] = [
         password: 'Password-1',
         role: 'viewer',
     },
+    {
+        name: 'Viewer User',
+        username: 'vwuser',
+        password: 'Password-1',
+        role: 'viewer',
+    },
 ];
 
 const userCompanyCombinations: Record<string, string[]> = {
     jhnd: ['Company A', 'Company C'],
     akarenina: ['Company A', 'Company C'],
     tmpuser: ['Company B', 'Company C'],
+    vwuser: ['Company A', 'Company B'],
 };
 
-const updateOrCreateCompanies = (): Promise<unknown> => {
+const createCompanies = (): Promise<unknown> => {
+    logger.info('Creating companies/tenants');
+
     const slugSchema = z.string().slugify();
     const updateData: (typeof tenantSchema.$inferInsert)[] = companies.map(
         (item) => ({
@@ -74,15 +84,19 @@ const updateOrCreateCompanies = (): Promise<unknown> => {
         .returning();
 };
 
-const updateOrCreateUsers = async (): Promise<unknown> => {
-    const hashedPassword = await PasswordUtil.hashPassword('Password-1');
-    const updateData: (typeof userSchema.$inferInsert)[] = users.map(
-        (item) => ({
-            name: item.name,
-            username: item.username,
+const createUsers = async (): Promise<unknown> => {
+    logger.info('Creating users');
+
+    const updateData: (typeof userSchema.$inferInsert)[] = [];
+
+    for (const user of users) {
+        const hashedPassword = await PasswordUtil.hashPassword(user.password);
+        updateData.push({
+            name: user.name,
+            username: user.username,
             password: hashedPassword,
-        }),
-    );
+        });
+    }
 
     return db
         .insert(userSchema)
@@ -91,9 +105,10 @@ const updateOrCreateUsers = async (): Promise<unknown> => {
         .returning();
 };
 
-const updateOrCreateMembers = async () => {
-    const usernames: string[] = Object.keys(userCompanyCombinations);
+const createMembers = async () => {
+    logger.info('Creating company/tenant members');
 
+    const usernames: string[] = Object.keys(userCompanyCombinations);
     const [usersRows, companyRows] = await Promise.all([
         db
             .select()
@@ -152,15 +167,29 @@ const updateOrCreateMembers = async () => {
         .returning();
 };
 
-setTimeout(async () => {
-    try {
-        const results = await Promise.all([
-            updateOrCreateUsers(),
-            updateOrCreateCompanies(),
-        ]);
-
-        await updateOrCreateMembers();
-    } catch (e) {
-        console.error(e);
+const migrateData = () => {
+    if (process.env.DEV !== 'true') {
+        throw new Error(
+            "This is a test data migration, it shouldn't be run in production.",
+        );
     }
-}, 1000);
+
+    logger.info('Data migration starts in 1 second.');
+
+    setTimeout(async () => {
+        try {
+            const results = await Promise.all([
+                createUsers(),
+                createCompanies(),
+            ]);
+
+            await createMembers();
+
+            logger.info('Data migration completed.');
+        } catch (e) {
+            logger.error(e);
+        }
+    }, 1000);
+};
+
+migrateData();
