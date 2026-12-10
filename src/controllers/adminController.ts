@@ -46,17 +46,7 @@ const updateUser = async (req: Request, res: Response): Promise<void> => {
 
     const tenantSku: string = req.tenant.sku;
 
-    const {
-        name,
-        password,
-        status,
-        role,
-    }: {
-        name?: string;
-        password?: string;
-        status?: string;
-        role?: string;
-    } = adminUpdateUserSchema.parse(req.body);
+    const { name, password, status, role } = adminUpdateUserSchema.parse(req.body);
 
     const user = await userService.updateUser({
         id: Number(id),
@@ -64,6 +54,7 @@ const updateUser = async (req: Request, res: Response): Promise<void> => {
         password,
         status,
         role,
+        tenantSku,
     });
     res.json({
         user,

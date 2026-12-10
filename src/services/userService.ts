@@ -146,39 +146,80 @@ const updateUser = async ({
     password,
     status,
     role,
+    tenantSku,
 }: {
     id: number;
     name?: string;
     password?: string;
-    status?: string;
-    role?: string;
+    status?: (typeof memberStatusList)[number];
+    role?: Role;
+    tenantSku: string;
 }): Promise<unknown> => {
-    const updateData: {
+    const existingUser = (await findById({ id, tenantSku })) as {
+        id: number;
+        tenantId: number;
+        role: Role;
+        status: (typeof memberStatusList)[number];
+    } | null;
+
+    if (!existingUser) {
+        throw new Error('User not found in this tenant');
+    }
+
+    const userUpdateData: {
         name?: string;
         password?: string;
-        status?: string;
-        role?: string;
+    } = {};
+    const memberUpdateData: {
+        status?: (typeof memberStatusList)[number];
+        role?: Role;
     } = {};
 
     if (name) {
-        updateData.name = name;
+        userUpdateData.name = name;
     }
     if (password) {
-        updateData.password = password;
+        userUpdateData.password = await PasswordUtil.hashPassword(password);
     }
     if (status && (memberStatusList as readonly string[]).includes(status)) {
-        updateData.status = status;
+        memberUpdateData.status = status;
+    }
+    if (role && permissionService.hasPermission(role, 'users:update')) {
+        memberUpdateData.role = role;
     }
 
-    if (role && permissionService.hasPermission(role as Role, 'users:update')) {
-        updateData.role = role;
-    }
+    return db.transaction(async (tx) => {
+        let updatedUser = existingUser;
 
-    return db
-        .update(userSchema)
-        .set(updateData)
-        .where(eq(userSchema.id, id))
-        .returning();
+        if (Object.keys(userUpdateData).length > 0) {
+            const [user] = await tx
+                .update(userSchema)
+                .set(userUpdateData)
+                .where(eq(userSchema.id, id))
+                .returning();
+            if (user) {
+                updatedUser = { ...updatedUser, ...user };
+            }
+        }
+
+        if (Object.keys(memberUpdateData).length > 0) {
+            const [member] = await tx
+                .update(tenantMemberSchema)
+                .set(memberUpdateData)
+                .where(
+                    and(
+                        eq(tenantMemberSchema.userId, id),
+                        eq(tenantMemberSchema.tenantId, existingUser.tenantId),
+                    ),
+                )
+                .returning();
+            if (member) {
+                updatedUser = { ...updatedUser, ...member };
+            }
+        }
+
+        return updatedUser;
+    });
 };
 
 const all = async (tenantSku: string): Promise<unknown> => {

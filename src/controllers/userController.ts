@@ -20,15 +20,7 @@ export default {
         res.json(serializeUser(user));
     },
     createUser: async (req: Request, res: Response): Promise<void> => {
-        const {
-            name,
-            username,
-            password,
-        }: {
-            name: string;
-            username: string;
-            password: string;
-        } = createUserSchema.parse(req.body);
+        const { name, username, password } = createUserSchema.parse(req.body);
 
         const tenantSku: string = req.tenant.sku;
 
@@ -46,21 +38,16 @@ export default {
             throw new Errors.UnauthorizedError('User id missing');
         }
 
-        const {
-            name,
-            password,
-            status,
-        }: {
-            name?: string;
-            password?: string;
-            status?: string;
-        } = updateUserSchema.parse(req.body);
+        const { name, password, status } = updateUserSchema.parse(req.body);
+
+        const tenantSku: string = req.tenant.sku;
 
         const user = await userService.updateUser({
             id: Number(req.user.id),
             name,
             password,
             status,
+            tenantSku,
         });
 
         res.json(user);
