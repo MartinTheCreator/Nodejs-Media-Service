@@ -7,7 +7,7 @@ import { serializeUser } from '@/serializers/userSerializer';
 import { Errors } from '@/utils';
 
 export default {
-    login: async (req: Request, res: Response) => {
+    login: async (req: Request, res: Response): Promise<void> => {
         const { username, password }: { username: string; password: string } =
             loginSchema.parse(req.body);
         const tenantSku: string = req.tenant.sku;
@@ -29,7 +29,7 @@ export default {
             user: serializeUser(user),
         });
     },
-    refresh: async (req: Request, res: Response) => {
+    refresh: async (req: Request, res: Response): Promise<void> => {
         const refreshToken = req.cookies['refresh_token'];
         const tenantSku: string = req.tenant.sku;
 
@@ -55,11 +55,26 @@ export default {
             access_token: accessToken,
         });
     },
-    logout: (req: Request, res: Response) => {
-        //  Read Refresh Cookie
-        //  Look Up Session Family
-        //  Wipe Entire Token Family
-        //  Clear Browser Cookie
-        res.end();
+    logout: async (req: Request, res: Response): Promise<void> => {
+        const refreshToken = req.cookies['refresh_token'];
+        const tenantSku: string = req.tenant.sku;
+
+        console.log(req.cookies);
+        if (!refreshToken) {
+            throw new Errors.UnauthorizedError('Refresh token missing');
+        }
+
+        if (!req.user?.id) {
+            throw new Errors.UnauthorizedError(
+                'User data missing from request',
+            );
+        }
+
+        await sessionService.revokeSession({ refreshToken, res });
+
+        logger.info(`User with ID: ${req.user.id} successfully logged out`);
+        delete req.user;
+
+        res.status(204).json();
     },
 };

@@ -13,19 +13,19 @@ router.get(
 );
 
 router.get(
-    '/resources/users',
+    '/users',
     [verifyAuth, hasPermissionMiddleware('users:read')],
     catchAsync(adminController.getAllUsers),
 );
 
 router.get(
-    '/resources/users/:slug',
+    '/users/:slug',
     [verifyAuth, hasPermissionMiddleware('users:read')],
     catchAsync(adminController.getOneUser),
 );
 
 router.patch(
-    '/resources/users/:slug',
+    '/users/:slug',
     [verifyAuth, hasPermissionMiddleware('users:update')],
     catchAsync(adminController.updateUser),
 );

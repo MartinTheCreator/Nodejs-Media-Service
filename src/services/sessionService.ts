@@ -27,7 +27,7 @@ const setSession = async ({
         httpOnly: true,
         secure: process.env.DEV === 'true' ? false : true,
         sameSite: 'strict',
-        path: '/api/auth/refresh',
+        path: '/api/auth',
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 Days
     });
 
@@ -101,4 +101,29 @@ const refreshSession = async ({
     };
 };
 
-export default { setSession, refreshSession };
+const revokeSession = async ({
+    refreshToken,
+    res,
+}: {
+    refreshToken: string;
+    res: Response;
+}): Promise<void> => {
+    if (
+        !(await redisClient.exists(
+            sessionKey(TokenService.hashToken(refreshToken)),
+        ))
+    ) {
+        throw new Errors.UnauthorizedError('Invalid token');
+    }
+
+    await redisClient.del(sessionKey(TokenService.hashToken(refreshToken)));
+
+    res.clearCookie('refresh_token', {
+        httpOnly: true,
+        secure: process.env.DEV === 'true' ? false : true,
+        sameSite: 'strict',
+        path: '/api/auth',
+    });
+};
+
+export default { setSession, refreshSession, revokeSession };

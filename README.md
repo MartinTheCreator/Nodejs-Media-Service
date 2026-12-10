@@ -161,33 +161,34 @@ All data queries are scoped to the current tenant via the `tenantMemberSchema` j
 
 ## API Endpoints
 
-### Authentication
+### Authentication (`/api/auth`)
 
-| Method | Endpoint             | Description          |
-| ------ | -------------------- | -------------------- |
-| POST   | `/api/auth/login`    | User login           |
-| POST   | `/api/auth/register` | User registration    |
-| POST   | `/api/auth/refresh`  | Refresh access token |
-| POST   | `/api/auth/logout`   | User logout          |
+| Method | Endpoint            | Description          | Auth Required |
+| ------ | ------------------- | -------------------- | ------------- |
+| POST   | `/api/auth/login`   | User login           | No            |
+| POST   | `/api/auth/refresh` | Refresh access token | Yes (JWT)     |
+| POST   | `/api/auth/logout`  | User logout          | Yes (JWT)     |
 
-### Users (Protected)
+### Users (`/api/users`)
 
-| Method | Endpoint         | Description | Permissions    |
-| ------ | ---------------- | ----------- | -------------- |
-| GET    | `/api/users`     | List users  | `users:read`   |
-| GET    | `/api/users/:id` | Get user    | `users:read`   |
-| POST   | `/api/users`     | Create user | `users:create` |
-| PATCH  | `/api/users/:id` | Update user | `users:update` |
-| DELETE | `/api/users/:id` | Delete user | `users:delete` |
+User-facing endpoints for the authenticated user to manage their own profile.
 
-### Admin (Protected, Admin only)
+| Method | Endpoint        | Description            | Auth Required | Permissions |
+| ------ | --------------- | ---------------------- | ------------- | ----------- |
+| POST   | `/api/users`    | Create user (register) | No            | -           |
+| GET    | `/api/users/me` | Get current user       | Yes (JWT)     | -           |
+| PATCH  | `/api/users`    | Update own profile     | Yes (JWT)     | -           |
 
-| Method | Endpoint               | Description           |
-| ------ | ---------------------- | --------------------- |
-| GET    | `/api/admin/dashboard` | Admin dashboard stats |
-| GET    | `/api/admin/tenants`   | List all tenants      |
-| POST   | `/api/admin/tenants`   | Create tenant         |
-| ...    | ...                    | ...                   |
+### Admin (`/api/admin`)
+
+Admin-only endpoints for managing users within the tenant. Requires JWT authentication and appropriate permissions.
+
+| Method | Endpoint                 | Description                                | Auth Required | Permissions    |
+| ------ | ------------------------ | ------------------------------------------ | ------------- | -------------- |
+| GET    | `/api/admin/me`          | Get admin user info                        | Yes (JWT)     | `users:read`   |
+| GET    | `/api/admin/users`       | List all users in tenant                   | Yes (JWT)     | `users:read`   |
+| GET    | `/api/admin/users/:slug` | Get specific user                          | Yes (JWT)     | `users:read`   |
+| PATCH  | `/api/admin/users/:slug` | Update user (name, password, status, role) | Yes (JWT)     | `users:update` |
 
 ### Health Check
 
