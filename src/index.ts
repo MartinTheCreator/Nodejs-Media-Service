@@ -4,17 +4,16 @@ import express from 'express';
 import { createServer } from 'node:http';
 import cookieParse from 'cookie-parser';
 import helmet from 'helmet';
-import cors, { type CorsOptions } from 'cors';
-import '@/configs';
 
+import '@/configs';
 import { healthRoutes, userRoutes, authRoutes, adminRoutes } from '@/routes';
 import {
     tenantMiddleware,
     loggerMiddleware,
     errorHandlerMiddlware,
     errorCreatorMiddleware,
+    corsMiddleware,
 } from '@/middlewares';
-import Errors from '@/utils/errors';
 
 const PORT: string = process.env.PORT || '3000';
 const app = express();
@@ -29,22 +28,8 @@ app.use(
         crossOriginResourcePolicy: { policy: 'cross-origin' },
     }),
 );
-
-const allowedOrigins: string[] = ['http://localhost:3001'];
-const corsOptions: CorsOptions = {
-    origin: (origin: string | undefined, cb) => {
-        if (!origin || allowedOrigins.includes(origin)) {
-            cb(null, true);
-        } else {
-            cb(new Errors.CorsNotAllowedError('Not allowed by CORS'));
-        }
-    },
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
-    credentials: true,
-};
-app.use(cors(corsOptions));
-
-// RATE LIMITING
+app.use(corsMiddleware);
+// TODO: ADD RATE LIMITER
 app.use(cookieParse());
 app.use(express.json());
 
