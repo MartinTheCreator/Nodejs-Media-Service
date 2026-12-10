@@ -15,7 +15,7 @@ import {
     memberStatusEnum,
 } from '@/db/schema';
 
-import { type ICompany } from '@/types/company';
+import { type ICompany } from '@/types/tenant';
 import { type IUser } from '@/types/user';
 
 import { PasswordUtil } from '@/utils';
