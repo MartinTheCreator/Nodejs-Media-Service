@@ -17,21 +17,7 @@ export default {
             tenantSku,
         });
 
-        res.json(serializeUser(user));
-    },
-    createUser: async (req: Request, res: Response): Promise<void> => {
-        const { name, username, password } = createUserSchema.parse(req.body);
-
-        const tenantSku: string = req.tenant.sku;
-
-        const user = await userService.createUser({
-            name,
-            username,
-            password,
-            tenantSku,
-        });
-
-        res.json(serializeUser(user));
+        res.json({ user: serializeUser(user) });
     },
     updateUser: async (req: Request, res: Response): Promise<void> => {
         if (!req.user?.id) {
@@ -50,6 +36,6 @@ export default {
             tenantSku,
         });
 
-        res.json(user);
+        res.json({ user });
     },
 };

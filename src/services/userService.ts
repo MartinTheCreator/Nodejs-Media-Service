@@ -78,10 +78,14 @@ const createUser = async ({
     username,
     password,
     tenantSku,
+    status,
+    role,
 }: {
     name: string;
     username: string;
     password: string;
+    status?: (typeof memberStatusList)[number];
+    role?: Role;
     tenantSku: string;
 }): Promise<IUserWithTenant> => {
     return db.transaction(async (tx) => {
@@ -115,6 +119,8 @@ const createUser = async ({
             .values({
                 userId: user.id,
                 tenantId: tenant.id,
+                role,
+                status,
             })
             .returning();
 
@@ -215,7 +221,7 @@ const updateUser = async ({
 
 const all = async (tenantSku: string): Promise<IUserWithTenant[]> => {
     const result = await db
-        .select(userView)
+        .selectDistinct(userView)
         .from(userSchema)
         .innerJoin(
             tenantMemberSchema,
@@ -232,10 +238,39 @@ const all = async (tenantSku: string): Promise<IUserWithTenant[]> => {
     return result;
 };
 
+const deleteUser = async ({
+    id,
+    tenantSku,
+}: {
+    id: number;
+    tenantSku: string;
+}): Promise<boolean> => {
+    const existingUser = await findById({ id, tenantSku });
+
+    if (!existingUser) {
+        return false;
+    }
+
+    await db.transaction(async (tx) => {
+        await tx
+            .delete(tenantMemberSchema)
+            .where(
+                and(
+                    eq(tenantMemberSchema.userId, id),
+                    eq(tenantMemberSchema.tenantId, existingUser.tenantId),
+                ),
+            );
+        await tx.delete(userSchema).where(eq(userSchema.id, id));
+    });
+
+    return true;
+};
+
 export default {
     all,
     findById,
     findByUsername,
     createUser,
     updateUser,
+    deleteUser,
 };

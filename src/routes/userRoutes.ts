@@ -1,13 +1,19 @@
 import { Router } from 'express';
 import { userController } from '@/controllers';
 import { catchAsync } from '@/utils';
-import { verifyAuth } from '@/middlewares';
+import { verifyAuth, hasPermissionMiddleware } from '@/middlewares';
 
 const router: Router = Router();
 
-router.post('/', catchAsync(userController.createUser));
-
-router.get('/me', verifyAuth, catchAsync(userController.index));
-router.patch('/', verifyAuth, catchAsync(userController.updateUser));
+router.get(
+    '/me',
+    [verifyAuth, hasPermissionMiddleware('users:read:self')],
+    catchAsync(userController.index),
+);
+router.patch(
+    '/',
+    [verifyAuth, hasPermissionMiddleware('users:update:self')],
+    catchAsync(userController.updateUser),
+);
 
 export default router;

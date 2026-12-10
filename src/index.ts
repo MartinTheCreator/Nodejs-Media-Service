@@ -6,7 +6,13 @@ import cookieParse from 'cookie-parser';
 import helmet from 'helmet';
 
 import '@/configs';
-import { healthRoutes, userRoutes, authRoutes, adminRoutes } from '@/routes';
+import {
+    healthRoutes,
+    userRoutes,
+    authRoutes,
+    adminRoutes,
+    tenantRoutes,
+} from '@/routes';
 import {
     tenantMiddleware,
     loggerMiddleware,
@@ -36,6 +42,7 @@ app.use(express.json());
 /**
  * Attaching routes
  */
+app.use('/api/admin/tenants', tenantRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
