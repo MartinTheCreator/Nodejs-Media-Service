@@ -1,15 +1,13 @@
 import { eq, and } from 'drizzle-orm';
-
 import { db, type Role } from '@/configs';
-
 import {
     userSchema,
     tenantSchema,
     tenantMemberSchema,
     memberStatusList,
 } from '@/db/schema';
-import { permissionService } from '@/services';
 import { PasswordUtil } from '@/utils';
+import { type IUserWithTenant } from '@/types/user';
 
 const userView = {
     id: userSchema.id,
@@ -27,27 +25,25 @@ const findById = async ({
 }: {
     id: number;
     tenantSku: string;
-}): Promise<unknown> => {
-    return (
-        (
-            await db
-                .select(userView)
-                .from(userSchema)
-                .innerJoin(
-                    tenantMemberSchema,
-                    eq(tenantMemberSchema.userId, userSchema.id),
-                )
-                .innerJoin(
-                    tenantSchema,
-                    and(
-                        eq(tenantSchema.id, tenantMemberSchema.tenantId),
-                        eq(tenantSchema.sku, tenantSku),
-                    ),
-                )
-                .where(eq(userSchema.id, id))
-                .limit(1)
-        )[0] || null
-    );
+}): Promise<IUserWithTenant | null> => {
+    const result = await db
+        .select(userView)
+        .from(userSchema)
+        .innerJoin(
+            tenantMemberSchema,
+            eq(tenantMemberSchema.userId, userSchema.id),
+        )
+        .innerJoin(
+            tenantSchema,
+            and(
+                eq(tenantSchema.id, tenantMemberSchema.tenantId),
+                eq(tenantSchema.sku, tenantSku),
+            ),
+        )
+        .where(eq(userSchema.id, id))
+        .limit(1);
+
+    return result[0] || null;
 };
 
 const findByUsername = async ({
@@ -56,30 +52,28 @@ const findByUsername = async ({
 }: {
     username: string;
     tenantSku: string;
-}): Promise<unknown> => {
-    return (
-        (
-            await db
-                .select(userView)
-                .from(userSchema)
-                .innerJoin(
-                    tenantMemberSchema,
-                    eq(tenantMemberSchema.userId, userSchema.id),
-                )
-                .innerJoin(
-                    tenantSchema,
-                    and(
-                        eq(tenantSchema.id, tenantMemberSchema.tenantId),
-                        eq(tenantSchema.sku, tenantSku),
-                    ),
-                )
-                .where(eq(userSchema.username, username))
-                .limit(1)
-        )[0] || null
-    );
+}): Promise<IUserWithTenant | null> => {
+    const result = await db
+        .select(userView)
+        .from(userSchema)
+        .innerJoin(
+            tenantMemberSchema,
+            eq(tenantMemberSchema.userId, userSchema.id),
+        )
+        .innerJoin(
+            tenantSchema,
+            and(
+                eq(tenantSchema.id, tenantMemberSchema.tenantId),
+                eq(tenantSchema.sku, tenantSku),
+            ),
+        )
+        .where(eq(userSchema.username, username))
+        .limit(1);
+
+    return result[0] || null;
 };
 
-const createUser = ({
+const createUser = async ({
     name,
     username,
     password,
@@ -89,7 +83,7 @@ const createUser = ({
     username: string;
     password: string;
     tenantSku: string;
-}): Promise<unknown> => {
+}): Promise<IUserWithTenant> => {
     return db.transaction(async (tx) => {
         const [tenant] = await tx
             .select({ id: tenantSchema.id })
@@ -119,8 +113,8 @@ const createUser = ({
         const [pivot] = await tx
             .insert(tenantMemberSchema)
             .values({
-                userId: user?.id,
-                tenantId: tenant?.id,
+                userId: user.id,
+                tenantId: tenant.id,
             })
             .returning();
 
@@ -154,13 +148,8 @@ const updateUser = async ({
     status?: (typeof memberStatusList)[number];
     role?: Role;
     tenantSku: string;
-}): Promise<unknown> => {
-    const existingUser = (await findById({ id, tenantSku })) as {
-        id: number;
-        tenantId: number;
-        role: Role;
-        status: (typeof memberStatusList)[number];
-    } | null;
+}): Promise<IUserWithTenant> => {
+    const existingUser = await findById({ id, tenantSku });
 
     if (!existingUser) {
         throw new Error('User not found in this tenant');
@@ -181,11 +170,13 @@ const updateUser = async ({
     if (password) {
         userUpdateData.password = await PasswordUtil.hashPassword(password);
     }
+
+    if (role) {
+        memberUpdateData.role = role;
+    }
+
     if (status && (memberStatusList as readonly string[]).includes(status)) {
         memberUpdateData.status = status;
-    }
-    if (role && permissionService.hasPermission(role, 'users:update')) {
-        memberUpdateData.role = role;
     }
 
     return db.transaction(async (tx) => {
@@ -222,23 +213,23 @@ const updateUser = async ({
     });
 };
 
-const all = async (tenantSku: string): Promise<unknown> => {
-    return (
-        (await db
-            .select(userView)
-            .from(userSchema)
-            .innerJoin(
-                tenantMemberSchema,
-                eq(tenantMemberSchema.userId, userSchema.id),
-            )
-            .innerJoin(
-                tenantSchema,
-                and(
-                    eq(tenantSchema.id, tenantMemberSchema.tenantId),
-                    eq(tenantSchema.sku, tenantSku),
-                ),
-            )) || null
-    );
+const all = async (tenantSku: string): Promise<IUserWithTenant[]> => {
+    const result = await db
+        .select(userView)
+        .from(userSchema)
+        .innerJoin(
+            tenantMemberSchema,
+            eq(tenantMemberSchema.userId, userSchema.id),
+        )
+        .innerJoin(
+            tenantSchema,
+            and(
+                eq(tenantSchema.id, tenantMemberSchema.tenantId),
+                eq(tenantSchema.sku, tenantSku),
+            ),
+        );
+
+    return result;
 };
 
 export default {

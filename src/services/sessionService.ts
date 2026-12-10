@@ -1,7 +1,7 @@
 import { type Response } from 'express';
 import redisClient, { sessionKey } from '@/configs/redis';
 
-import TokenService from './tokenService';
+import tokenService from './tokenService';
 import Errors from '@/utils/errors';
 import { type ISessionUserParam } from '@/types/session';
 
@@ -14,8 +14,6 @@ const setSession = async ({
     tenantSku: string;
     res: Response;
 }): Promise<{ accessToken: string; refreshToken: string }> => {
-    const tokenService = new TokenService();
-
     const { accessToken, refreshToken } = tokenService.generatePair({
         sub: String(user.id),
         tenantSku,
@@ -32,7 +30,7 @@ const setSession = async ({
     });
 
     const isOk = await redisClient.set(
-        sessionKey(TokenService.hashToken(refreshToken)),
+        sessionKey(tokenService.hashToken(refreshToken)),
         user.id,
         {
             EX: 7 * 24 * 60 * 60, // 7 Days (seconds for Redis)
@@ -63,7 +61,7 @@ const refreshSession = async ({
 }): Promise<{ accessToken: string; refreshToken: string }> => {
     if (
         !(await redisClient.exists(
-            sessionKey(TokenService.hashToken(oldRefreshToken)),
+            sessionKey(tokenService.hashToken(oldRefreshToken)),
         ))
     ) {
         throw new Errors.UnauthorizedError('Invalid token');
@@ -72,10 +70,9 @@ const refreshSession = async ({
     let decoded;
 
     try {
-        const tokenService = new TokenService();
         decoded = tokenService.verifyRefreshToken(oldRefreshToken);
     } catch (e) {
-        redisClient.del(sessionKey(TokenService.hashToken(oldRefreshToken)));
+        redisClient.del(sessionKey(tokenService.hashToken(oldRefreshToken)));
         throw new Errors.UnauthorizedError('');
     }
 
@@ -88,7 +85,7 @@ const refreshSession = async ({
         throw new Errors.UnauthorizedError("User id doesn't match");
     }
 
-    redisClient.del(sessionKey(TokenService.hashToken(oldRefreshToken)));
+    redisClient.del(sessionKey(tokenService.hashToken(oldRefreshToken)));
     const { accessToken, refreshToken } = await setSession({
         user,
         tenantSku,
@@ -110,13 +107,13 @@ const revokeSession = async ({
 }): Promise<void> => {
     if (
         !(await redisClient.exists(
-            sessionKey(TokenService.hashToken(refreshToken)),
+            sessionKey(tokenService.hashToken(refreshToken)),
         ))
     ) {
         throw new Errors.UnauthorizedError('Invalid token');
     }
 
-    await redisClient.del(sessionKey(TokenService.hashToken(refreshToken)));
+    await redisClient.del(sessionKey(tokenService.hashToken(refreshToken)));
 
     res.clearCookie('refresh_token', {
         httpOnly: true,

@@ -1,6 +1,7 @@
 import userService from './userService';
 import { PasswordUtil } from '@/utils';
 import Errors from '@/utils/errors';
+import { type IAuthenticatedUser } from '@/types/user';
 
 const authenticate = async ({
     username,
@@ -10,8 +11,8 @@ const authenticate = async ({
     username: string;
     password: string;
     tenantSku: string;
-}): Promise<any> => {
-    const user: any | null = await userService.findByUsername({
+}): Promise<IAuthenticatedUser> => {
+    const user = await userService.findByUsername({
         username,
         tenantSku,
     });
@@ -24,7 +25,8 @@ const authenticate = async ({
         throw new Errors.UnauthorizedError('Authentication failed');
     }
 
-    return user;
+    const { password: _, ...userWithoutPassword } = user;
+    return userWithoutPassword;
 };
 
 export default {

@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
-import TokenService from '@/services/tokenService';
+import tokenService from '@/services/tokenService';
 import Errors from '@/utils/errors';
 import type { IAccessToken } from '@/types/tokens';
 import type { ISessionUserParam } from '@/types/session';
@@ -19,8 +19,8 @@ const verifyAuth = (req: Request, res: Response, next: NextFunction) => {
     }
 
     try {
-        const tokenService = new TokenService();
-        const decoded: IAccessToken = tokenService.verifyAccessToken(accessToken);
+        const decoded: IAccessToken =
+            tokenService.verifyAccessToken(accessToken);
 
         if (!decoded.sub || req.tenant?.sku !== decoded.tenantSku) {
             const message: string = !decoded.sub

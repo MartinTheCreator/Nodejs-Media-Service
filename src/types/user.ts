@@ -1,3 +1,6 @@
+import { type Role } from '@/configs';
+import { memberStatusList } from '@/db/schema';
+
 interface IUser {
     name: string;
     username: string;
@@ -7,4 +10,23 @@ interface IUser {
     tenantSku?: string;
 }
 
-export type { IUser };
+interface IUserWithTenant {
+    id: number;
+    name: string;
+    username: string;
+    password: string;
+    status: (typeof memberStatusList)[number];
+    role: Role;
+    tenantId: number;
+}
+
+interface IAuthenticatedUser {
+    id: number;
+    name: string;
+    username: string;
+    status: IUserWithTenant['status'];
+    role: IUserWithTenant['role'];
+    tenantId: number;
+}
+
+export type { IUser, IUserWithTenant, IAuthenticatedUser };
