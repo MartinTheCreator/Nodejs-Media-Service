@@ -10,3 +10,6 @@ jest.config.*
 
 *.test.ts
 *.spec.ts
+
+docker
+docker/

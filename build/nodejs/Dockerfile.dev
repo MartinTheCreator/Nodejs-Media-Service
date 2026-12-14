@@ -1,0 +1,13 @@
+# Base
+FROM node:26-alpine
+
+WORKDIR /app
+RUN npm install -g pnpm
+
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm i --frozen-lockfile
+
+USER node
+EXPOSE 3000
+
+CMD ["pnpm", "run", "watch"]

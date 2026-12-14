@@ -1,5 +1,3 @@
-process.loadEnvFile();
-
 import express from 'express';
 import { createServer } from 'node:http';
 import cookieParse from 'cookie-parser';

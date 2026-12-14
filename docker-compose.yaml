@@ -12,6 +12,8 @@ services:
             - '5432:5432'
         volumes:
             - ./docker/postgres:/var/lib/postgresql
+        networks:
+            - app_net
     redis:
         image: redis:8-alpine
         container_name: redis-lite
@@ -20,4 +22,37 @@ services:
             - '6379:6379'
         volumes:
             - ./docker/redis:/data
-    # Later a NodeJS DOCKERFILE file will be created
+        networks:
+            - app_net
+    node:
+        build:
+            context: .
+            dockerfile: ./build/nodejs/Dockerfile.dev
+        container_name: node-alpine
+        restart: unless-stopped
+        ports:
+            - '3000:3000'
+        environment:
+            APP_NAME: 'My App'
+            DEV: 'true'
+            PORT: '3000'
+            JWT_SECRET: 'SomeTVShowOnTv12.3!'
+            JWT_ISSUER: 'http://localhost:3000'
+            PG_USER: root
+            PG_PASSWORD: root
+            PG_DB: app_db
+            PG_HOST: db
+            PG_PORT: '5432'
+            PG_SSL: 'false'
+            REDIS_URI: 'redis://redis:6379'
+        volumes:
+            - ./src:/app/src
+            - ./tsconfig.json:/app/tsconfig.json
+        networks:
+            - app_net
+        depends_on:
+            - db
+            - redis
+networks:
+    app_net:
+        driver: bridge
