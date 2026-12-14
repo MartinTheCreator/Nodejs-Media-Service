@@ -33,6 +33,7 @@ services:
         ports:
             - '3000:3000'
         environment:
+            NODE_ENV: development
             APP_NAME: 'My App'
             DEV: 'true'
             PORT: '3000'
