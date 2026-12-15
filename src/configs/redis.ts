@@ -33,6 +33,7 @@ if (!connectionPromise) {
 const cacheKey = (key: string): string => `${APP_NAME}:cache:${key}`;
 const sessionKey = (key: string): string => `${APP_NAME}:session:${key}`;
 const tenantKey = (key: string): string => `${APP_NAME}:tenant:${key}`;
+const mediaKey = (key: string): string => `${APP_NAME}:media:${key}`;
 
 export default redisClient;
-export { cacheKey, sessionKey, tenantKey };
+export { cacheKey, sessionKey, tenantKey, mediaKey };
