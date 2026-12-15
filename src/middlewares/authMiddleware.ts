@@ -3,8 +3,9 @@ import tokenService from '@/services/tokenService';
 import Errors from '@/utils/errors';
 import type { IAccessToken } from '@/types/tokens';
 import type { ISessionUserParam } from '@/types/session';
+import redisClient, { sessionKey } from '@/configs/redis';
 
-const verifyAuth = (req: Request, res: Response, next: NextFunction) => {
+const verifyAuth = (req: Request, res: Response, next: NextFunction): void => {
     const {
         authorization: authHeader,
     }: { authorization?: string | undefined } = req.headers;
@@ -45,4 +46,37 @@ const verifyAuth = (req: Request, res: Response, next: NextFunction) => {
     next();
 };
 
-export { verifyAuth };
+const verifyRefreshAuth = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+): Promise<void> => {
+    const refreshToken: string = req.cookies['refresh_token'];
+
+    if (!refreshToken) {
+        throw new Errors.UnauthorizedError('Missing refresh token');
+    }
+
+    try {
+        tokenService.verifyRefreshToken(refreshToken); // Check if valid, otherwise throw error
+
+        const redisKey = sessionKey(tokenService.hashToken(refreshToken));
+        const cached = await redisClient.hGetAll(redisKey);
+
+        if (!cached) {
+            throw new Error('Invalid refresh token');
+        }
+
+        req.user = {
+            id: Number(cached.userId),
+            role: cached.role,
+            status: cached.status,
+        } as ISessionUserParam;
+    } catch (err) {
+        throw new Errors.UnauthorizedError('Invalid refresh token');
+    }
+
+    next();
+};
+
+export { verifyAuth, verifyRefreshAuth };

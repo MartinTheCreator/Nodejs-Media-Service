@@ -59,7 +59,6 @@ export default {
         const refreshToken = req.cookies['refresh_token'];
         const tenantSku: string = req.tenant.sku;
 
-        console.log(req.cookies);
         if (!refreshToken) {
             throw new Errors.UnauthorizedError('Refresh token missing');
         }
@@ -71,9 +70,7 @@ export default {
         }
 
         await sessionService.revokeSession({ refreshToken, res });
-
         logger.info(`User with ID: ${req.user.id} successfully logged out`);
-        delete req.user;
 
         res.status(204).json();
     },

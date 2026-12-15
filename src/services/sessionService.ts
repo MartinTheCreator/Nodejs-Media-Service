@@ -29,14 +29,16 @@ const setSession = async ({
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 Days
     });
 
-    const isOk = await redisClient.set(
-        sessionKey(tokenService.hashToken(refreshToken)),
-        user.id,
-        {
-            EX: 7 * 24 * 60 * 60, // 7 Days (seconds for Redis)
-            NX: true,
-        },
-    );
+    const redisKey = sessionKey(tokenService.hashToken(refreshToken));
+    const isOk = await redisClient
+        .multi()
+        .hSet(redisKey, {
+            userId: user.id,
+            role: user.role,
+            status: user.status,
+        })
+        .expire(redisKey, 7 * 24 * 60 * 60) // 7 Days (seconds for Redis)
+        .exec();
 
     if (!isOk) {
         throw new Errors.UnauthorizedError('Unauthorized');
