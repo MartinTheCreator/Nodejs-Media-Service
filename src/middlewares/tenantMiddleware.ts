@@ -18,23 +18,31 @@ const tenantMiddleware = async (
     }
 
     const tenantRedisKey = tenantKey(tenantSku);
-    if (await redisClient.hExists(tenantRedisKey, 'tenant_sku')) {
+    const tenantCached = await redisClient.hGetAll(tenantRedisKey);
+
+    if (tenantCached.id && tenantCached.sku) {
         logger.debug(`"${tenantSku}" found in redis.`);
         req.tenant = {
+            id: Number(tenantCached.id),
             sku: tenantSku,
         };
         next();
         return;
     }
 
-    if (await tenantService.existsBySku(tenantSku)) {
+    const tenantDb = await tenantService.getBySku(tenantSku);
+    if (tenantDb) {
         logger.debug(`"${tenantSku}" found in db, will hset in redis.`);
         await redisClient
             .multi()
-            .hSet(tenantRedisKey, 'tenant_sku', tenantSku)
+            .hSet(tenantRedisKey, {
+                id: tenantDb.id,
+                tenant_sku: tenantSku,
+            })
             .expire(tenantRedisKey, 3600)
             .exec();
         req.tenant = {
+            id: tenantDb.id,
             sku: tenantSku,
         };
         next();

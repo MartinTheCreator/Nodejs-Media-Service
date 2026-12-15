@@ -1,13 +1,12 @@
 declare global {
     namespace Express {
         interface Request {
-            user?: {
+            user: {
                 id: number;
                 role: string;
-                sessionId?: string;
-                permissions?: string[];
             };
             tenant: {
+                id: number;
                 sku: string;
             };
         }
