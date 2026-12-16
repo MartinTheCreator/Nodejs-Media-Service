@@ -19,6 +19,8 @@ Media Service is a robust backend application designed to manage media files wit
 - **Security**: Helmet, CORS, rate limiting ready, secure password hashing (bcrypt)
 - **Logging**: Structured logging with Pino
 - **Validation**: Zod schema validation for requests
+- **Binary Upload Support**: Raw binary uploads via multipart/form-data
+- **Storage Adaptor**: Factory pattern with local storage; extensible for cloud providers (S3, etc.)
 - **Testing**: Jest with Supertest for integration tests
 
 ## Tech Stack
@@ -61,7 +63,8 @@ src/
 │   ├── sessionService.ts      # Session management
 │   ├── tenantService.ts       # Tenant operations
 │   ├── tokenService.ts        # JWT token management
-│   └── userService.ts         # User management
+│   ├── userService.ts         # User management
+│   └── mediaService.ts        # Media upload and streaming (factory pattern with local storage)
 ├── types/             # TypeScript type definitions
 ├── utils/             # Utility functions
 ├── validations/       # Zod validation schemas
@@ -132,8 +135,8 @@ JWT_SECRET=your-super-secret-key
 JWT_EXPIRES_IN=15m
 JWT_REFRESH_EXPIRES_IN=7d
 
-# Security
-BCRYPT_ROUNDS=12
+# Storage
+STORAGE_PROVIDER=local
 ```
 
 ## Multi-Tenant Architecture
@@ -203,6 +206,20 @@ Admin-only endpoints for managing tenant organizations. Requires JWT authenticat
 | PATCH  | `/api/tenants/:id` | Update tenant           | Yes (JWT)     | `tenant:update`    |
 | DELETE | `/api/tenants/:id` | Delete tenant           | Yes (JWT)     | `tenant:delete`    |
 
+### Media (`/api/media`)
+
+Endpoints for managing media files within a tenant.
+
+| Method | Endpoint                  | Description             | Auth Required | Permissions    |
+| ------ | ------------------------- | ----------------------- | ------------- | -------------- |
+| GET    | `/api/media/files/*slug`  | Get a media file        | Yes (JWT)     | `media:read`   |
+| POST   | `/api/media/upload/meta`  | Register media metadata | Yes (JWT)     | `media:upload` |
+| POST   | `/api/media/upload/:slug` | Upload a media file     | Yes (JWT)     | `media:upload` |
+
+`*slug` format: `<year>/<month>/<filename>`\
+Example: `2024/01/my-photo.jpg`\
+(Files are stored under `tenants/{sku}/{year}/{month}/` directory structure)
+
 ### Health Check
 
 | Method | Endpoint      | Description          |
@@ -257,6 +274,7 @@ Admin  →  Editor  →  Viewer
 - **users**: User accounts (global, not tenant-specific)
 - **tenants**: Tenant organizations
 - **tenants_members**: Join table linking users to tenants with roles
+- **media**: Media files stored per tenant
 
 ```sql
 -- Users table
@@ -286,6 +304,18 @@ CREATE TABLE tenants_members (
     role member_role NOT NULL DEFAULT 'viewer',
     status member_status NOT NULL DEFAULT 'pending',
     UNIQUE(user_id, tenant_id)
+);
+
+-- Media files
+CREATE TABLE media (
+    id SERIAL PRIMARY KEY,
+    filename VARCHAR(255) NOT NULL,
+    storage_uri VARCHAR(255) NOT NULL,
+    mime_type VARCHAR(255) NOT NULL,
+    size INTEGER NOT NULL,
+    user_id INTEGER REFERENCES users(id) ON DELETE CASCADE NOT NULL,
+    tenant_id INTEGER REFERENCES tenants(id) ON DELETE CASCADE NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
 );
 ```
 
@@ -371,3 +401,6 @@ Test structure:
 - Input validation with Zod
 - SQL injection prevention via Drizzle ORM
 - Tenant isolation at middleware level
+- Binary upload validation: MIME type and size validation via `metaSchema` and `MAX_FILE_SIZE_BYTES` (50MB)
+- Storage path isolation: files stored under `tenants/{sku}/{year}/{month}/` preventing path traversal
+- Secure file streaming: `streamFile` endpoint serves files with correct `contentType` and tenant scoping

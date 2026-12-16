@@ -58,6 +58,23 @@ const tenantMemberSchema = pgTable(
     }),
 );
 
+const mediaSchema = pgTable('media', {
+    id: serial('id').primaryKey(),
+    filename: varchar('filename', { length: 255 }).notNull(),
+    storageUri: varchar('storage_uri', { length: 255 }).notNull(),
+    mimeType: varchar('mime_type', { length: 255 }).notNull(),
+    size: integer('size').notNull(),
+    userId: integer('user_id')
+        .references(() => userSchema.id, { onDelete: 'cascade' })
+        .notNull(),
+    tenantId: integer('tenant_id')
+        .references(() => tenantSchema.id, { onDelete: 'cascade' })
+        .notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+        .defaultNow()
+        .notNull(),
+});
+
 export {
     memberRoleEnum,
     memberStatusEnum,
@@ -66,4 +83,5 @@ export {
     tenantMemberSchema,
     memberRoleList,
     memberStatusList,
+    mediaSchema,
 };

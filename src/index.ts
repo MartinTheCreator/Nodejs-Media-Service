@@ -10,6 +10,7 @@ import {
     authRoutes,
     adminRoutes,
     tenantRoutes,
+    mediaRoutes,
 } from '@/routes';
 import {
     tenantMiddleware,
@@ -44,6 +45,7 @@ app.use('/api/admin/tenants', tenantRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/media', mediaRoutes);
 app.use('/api', healthRoutes);
 
 /**

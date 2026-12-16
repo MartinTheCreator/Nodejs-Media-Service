@@ -59,6 +59,12 @@ class PostgresError extends AppError {
     }
 }
 
+class MethodNotSupported extends AppError {
+    constructor(message: string) {
+        super(message, 501);
+    }
+}
+
 export default {
     AppError,
     ValidationError,
@@ -68,4 +74,5 @@ export default {
     CorsNotAllowedError,
     InvalidTenantError,
     PostgresError,
+    MethodNotSupported,
 };

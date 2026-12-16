@@ -1,4 +1,4 @@
-export { verifyAuth } from './authMiddleware';
+export { verifyAuth, verifyRefreshAuth } from './authMiddleware';
 export {
     errorHandlerMiddlware,
     errorCreatorMiddleware,
