@@ -369,14 +369,7 @@ docker compose logs -f app
 docker compose down
 ```
 
-### Dockerfile: TODO
-
-Multi-stage build for production:
-
-1. **Builder**: Installs dependencies, compiles TypeScript
-2. **Runner**: Copies compiled output, runs as non-root user
-
-## Testing
+## Testing: TODO
 
 ```bash
 # Unit & integration tests
