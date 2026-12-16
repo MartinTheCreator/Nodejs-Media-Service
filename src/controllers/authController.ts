@@ -37,12 +37,6 @@ export default {
             throw new Errors.UnauthorizedError('Refresh token missing');
         }
 
-        if (!req.user?.id) {
-            throw new Errors.UnauthorizedError(
-                'User data missing from request',
-            );
-        }
-
         const { accessToken, refreshToken: newRefreshToken } =
             await sessionService.refreshSession({
                 user: req.user as ISessionUserParam,
@@ -57,16 +51,9 @@ export default {
     },
     logout: async (req: Request, res: Response): Promise<void> => {
         const refreshToken = req.cookies['refresh_token'];
-        const tenantSku: string = req.tenant.sku;
 
         if (!refreshToken) {
             throw new Errors.UnauthorizedError('Refresh token missing');
-        }
-
-        if (!req.user?.id) {
-            throw new Errors.UnauthorizedError(
-                'User data missing from request',
-            );
         }
 
         await sessionService.revokeSession({ refreshToken, res });

@@ -7,10 +7,6 @@ import {
 import Errors from '@/utils/errors';
 
 const index = async (req: Request, res: Response): Promise<void> => {
-    if (!req.user?.id) {
-        throw new Errors.UnauthorizedError('User id missing');
-    }
-
     const tenantSku: string = req.tenant.sku;
     const user = await userService.findById({
         id: Number(req.user.id),
