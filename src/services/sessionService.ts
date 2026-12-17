@@ -3,14 +3,14 @@ import redisClient, { sessionKey } from '@/configs/redis';
 
 import tokenService from './tokenService';
 import Errors from '@/utils/errors';
-import { type ISessionUserParam } from '@/types/session';
+import { type IUserContext } from '@/types/user';
 
 const setSession = async ({
     user,
     tenantSku,
     res,
 }: {
-    user: ISessionUserParam;
+    user: IUserContext;
     tenantSku: string;
     res: Response;
 }): Promise<{ accessToken: string; refreshToken: string }> => {
@@ -57,7 +57,7 @@ const refreshSession = async ({
     tenantSku,
     res,
 }: {
-    user: ISessionUserParam;
+    user: IUserContext;
     oldRefreshToken: string;
     tenantSku: string;
     res: Response;

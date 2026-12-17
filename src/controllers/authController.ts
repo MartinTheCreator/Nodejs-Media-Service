@@ -2,7 +2,7 @@ import { type Request, type Response } from 'express';
 
 import { loginSchema } from '@/validations/auth';
 import { authService, sessionService } from '@/services';
-import type { ISessionUserParam } from '@/types/session';
+import type { IUserContext } from '@/types/user';
 import { serializeUser } from '@/serializers/userSerializer';
 import { isAuthorized } from '@/helpers';
 import { Errors } from '@/utils';
@@ -42,7 +42,7 @@ export default {
 
         const { accessToken, refreshToken: newRefreshToken } =
             await sessionService.refreshSession({
-                user: req.user as ISessionUserParam,
+                user: req.user as IUserContext,
                 oldRefreshToken: refreshToken,
                 tenantSku,
                 res,

@@ -29,4 +29,10 @@ interface IAuthenticatedUser {
     tenantId: number;
 }
 
-export type { IUser, IUserWithTenant, IAuthenticatedUser };
+interface IUserContext {
+    id: number;
+    role: string;
+    status: string;
+}
+
+export type { IUser, IUserWithTenant, IAuthenticatedUser, IUserContext };

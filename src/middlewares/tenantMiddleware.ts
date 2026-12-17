@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import redisClient, { tenantKey } from '@/configs/redis';
 import { tenantService } from '@/services';
+import type { ITenantContext } from '@/types/tenant';
 import { Errors } from '@/utils';
 
 const tenantMiddleware = async (
@@ -25,7 +26,7 @@ const tenantMiddleware = async (
         req.tenant = {
             id: Number(tenantCached.id),
             sku: tenantSku,
-        };
+        } as ITenantContext;
         next();
         return;
     }
@@ -44,7 +45,7 @@ const tenantMiddleware = async (
         req.tenant = {
             id: tenantDb.id,
             sku: tenantSku,
-        };
+        } as ITenantContext;
         next();
         return;
     }

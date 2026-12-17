@@ -2,7 +2,7 @@ import type { Request, Response, NextFunction } from 'express';
 import tokenService from '@/services/tokenService';
 import Errors from '@/utils/errors';
 import type { IAccessToken } from '@/types/tokens';
-import type { ISessionUserParam } from '@/types/session';
+import type { IUserContext } from '@/types/user';
 import redisClient, { sessionKey } from '@/configs/redis';
 
 const verifyAuth = (req: Request, res: Response, next: NextFunction): void => {
@@ -38,7 +38,7 @@ const verifyAuth = (req: Request, res: Response, next: NextFunction): void => {
             id: userId,
             role: decoded.role,
             status: decoded.status,
-        } as ISessionUserParam;
+        } as IUserContext;
     } catch (err) {
         throw new Errors.UnauthorizedError('Invalid token');
     }
@@ -77,7 +77,7 @@ const verifyRefreshAuth = async (
             id: Number(cached.userId),
             role: cached.role,
             status: cached.status,
-        } as ISessionUserParam;
+        } as IUserContext;
     } catch (err) {
         throw new Errors.UnauthorizedError('Invalid refresh token');
     }

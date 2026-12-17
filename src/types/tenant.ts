@@ -10,4 +10,9 @@ interface ITenant {
     updatedAt: Date;
 }
 
-export { type ICompany, type ITenant };
+interface ITenantContext {
+    id: number;
+    sku: string;
+}
+
+export type { ICompany, ITenant, ITenantContext };
