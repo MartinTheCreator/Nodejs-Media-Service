@@ -67,6 +67,10 @@ const verifyRefreshAuth = async (
             throw new Error('Invalid refresh token');
         }
 
+        if (req.tenant?.sku !== cached.tenantSku) {
+            throw new Errors.UnauthorizedError('Access denied for this workspace');
+        }
+
         req.user = {
             id: Number(cached.userId),
             role: cached.role,
