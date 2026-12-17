@@ -37,7 +37,7 @@ const tenantMiddleware = async (
             .multi()
             .hSet(tenantRedisKey, {
                 id: tenantDb.id,
-                tenant_sku: tenantSku,
+                sku: tenantSku,
             })
             .expire(tenantRedisKey, 3600)
             .exec();
