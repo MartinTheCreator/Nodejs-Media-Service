@@ -49,7 +49,7 @@ services:
         volumes:
             - ./src:/app/src
             - ./tsconfig.json:/app/tsconfig.json
-            - ./media-storage:/app/media-storage
+            - ./storage:/app/storage
         networks:
             - app_net
         depends_on:
