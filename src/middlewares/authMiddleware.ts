@@ -68,7 +68,9 @@ const verifyRefreshAuth = async (
         }
 
         if (req.tenant?.sku !== cached.tenantSku) {
-            throw new Errors.UnauthorizedError('Access denied for this workspace');
+            throw new Errors.UnauthorizedError(
+                'Access denied for this workspace',
+            );
         }
 
         req.user = {

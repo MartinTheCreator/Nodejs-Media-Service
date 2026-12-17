@@ -36,6 +36,7 @@ const setSession = async ({
             userId: user.id,
             role: user.role,
             status: user.status,
+            tenantSku,
         })
         .expire(redisKey, 7 * 24 * 60 * 60) // 7 Days (seconds for Redis)
         .exec();
