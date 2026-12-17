@@ -4,6 +4,7 @@ import { loginSchema } from '@/validations/auth';
 import { authService, sessionService } from '@/services';
 import type { ISessionUserParam } from '@/types/session';
 import { serializeUser } from '@/serializers/userSerializer';
+import { isAuthorized } from '@/helpers';
 import { Errors } from '@/utils';
 
 export default {
@@ -30,6 +31,8 @@ export default {
         });
     },
     refresh: async (req: Request, res: Response): Promise<void> => {
+        isAuthorized(req); // Throws exception if not authorized
+
         const refreshToken = req.cookies['refresh_token'];
         const tenantSku: string = req.tenant.sku;
 
@@ -50,6 +53,8 @@ export default {
         });
     },
     logout: async (req: Request, res: Response): Promise<void> => {
+        isAuthorized(req); // Throws exception if not authorized
+
         const refreshToken = req.cookies['refresh_token'];
 
         if (!refreshToken) {

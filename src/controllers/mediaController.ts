@@ -1,9 +1,12 @@
 import { type Request, type Response, type NextFunction } from 'express';
 import { mediaService } from '@/services';
 import { metaSchema } from '@/validations/media';
+import { isAuthorized } from '@/helpers';
 import Errors from '@/utils/errors';
 
 const meta = async (req: Request, res: Response, next: NextFunction) => {
+    isAuthorized(req); // Throws exception if not authorized
+
     const data = metaSchema.parse(req.body);
     const result = await mediaService.metaFile({
         meta: data,
@@ -15,6 +18,8 @@ const meta = async (req: Request, res: Response, next: NextFunction) => {
 };
 
 const upload = async (req: Request, res: Response, next: NextFunction) => {
+    isAuthorized(req); // Throws exception if not authorized
+
     const { slug } = req.params as { slug: string };
 
     if (!slug) {

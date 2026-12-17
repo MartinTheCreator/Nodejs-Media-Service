@@ -4,9 +4,12 @@ import {
     adminUpdateUserSchema,
     adminCreateUserSchema,
 } from '@/validations/user';
+import { isAuthorized } from '@/helpers';
 import Errors from '@/utils/errors';
 
 const index = async (req: Request, res: Response): Promise<void> => {
+    isAuthorized(req); // Throws exception if not authorized
+
     const tenantSku: string = req.tenant.sku;
     const user = await userService.findById({
         id: Number(req.user.id),
@@ -60,6 +63,8 @@ const createUser = async (req: Request, res: Response): Promise<void> => {
 };
 
 const updateUser = async (req: Request, res: Response): Promise<void> => {
+    isAuthorized(req); // Throws exception if not authorized
+
     const { slug: id } = req.params;
     const tenantSku: string = req.tenant.sku;
 
