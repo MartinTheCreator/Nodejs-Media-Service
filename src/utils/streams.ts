@@ -14,7 +14,7 @@ class SizeLimitTransform extends Transform {
     ): void {
         this.written += chunk.length;
 
-        if (this.written >= this.max) {
+        if (this.written > this.max) {
             callback(new Error('File is too large'));
             return;
         }

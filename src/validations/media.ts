@@ -23,7 +23,7 @@ const validateSize = (size: number, withError?: boolean): boolean => {
         throw new Errors.AppError('File size is larger than the set max size');
     }
 
-    return size > MAX_FILE_SIZE_BYTES;
+    return size <= MAX_FILE_SIZE_BYTES;
 };
 
 const validateFile = (
